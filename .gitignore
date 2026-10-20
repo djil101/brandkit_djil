@@ -1,0 +1,15 @@
+# Zugangsdaten und Konfiguration
+config.php
+.env
+.env.*
+credentials.md
+
+# Editor und macOS
+.vscode/
+.DS_Store
+**/.DS_Store
+
+# Private Dateien und Logs
+uploads/
+*.log
+.idea/

@@ -106,10 +106,42 @@ Hausregeln (Emojis, Mundart, Gendern, Anglizismen), Wortwahl (Lieblingswörter, 
 Markenfarben (Hex) inkl. erlaubter Ausnahmen, Bildsprache, Logo.
 Jede Angabe kennt ihre Herkunft: selbst festgelegt oder von der KI vorgeschlagen und bestätigt.
 
+Gespeichert in `brand_profile_entries`, eine Zeile pro Angabe (Listen: mehrere Zeilen, `position`
+= Reihenfolge). Auswahlwerte werden als lesbares Wort gespeichert (z. B. `herzlich`), nicht als Code.
+Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
+
+| field_key | Pflicht | Typ | Werte | Screen | Kriterium |
+|---|---|---|---|---|---|
+| `markenname` | ja | einzeln | Freitext | S04 | Kontext |
+| `branche` | ja | einzeln | Freitext | S04 | Kontext |
+| `angebot` | ja | einzeln | Freitext, ein Satz | S04 | A4 |
+| `ansprache` | ja | einzeln | `Du`, `Sie` | S04 | A1 |
+| `zielgruppe` | nein | einzeln | Freitext | S04 | B2 |
+| `region` | nein | einzeln | Freitext | S04 | Kontext |
+| `wert` | nein | Liste, max. 3 | eigene Wörter | S04 | A4 |
+| `satz_duell` | nein | Liste, 5 | gewählter Satz, `position` = Duell 1–5 | S05 | A2 |
+| `tonalitaet` | nein | Liste | `locker`, `herzlich`, `fachlich`, `frech`, `ruhig` | S05 | A2 |
+| `regel_emojis` | nein | einzeln | `keine`, `wenige`, `viele` | S05 | A1 |
+| `regel_mundart` | nein | einzeln | `ja`, `nein` | S05 | A1 |
+| `regel_gendern` | nein | einzeln | `Doppelpunkt`, `Binnen-I`, `neutral` | S05 | A1 |
+| `regel_anglizismen` | nein | einzeln | `vermeiden`, `wenige`, `erlaubt` | S05 | A1 |
+| `lieblingswort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
+| `nogo_wort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
+| `farbe` | nein | Liste | Hex, z. B. `#693DD2` | S05 | A5 |
+| `farbe_ausnahme` | nein | Liste | Freitext, z. B. «Themenfarben bei Saisonposts» | S07 | A5 |
+| `bildsprache` | nein | Liste | `hell`, `natürlich`, `echte Menschen`, `Detailaufnahmen`, `farbig` | S05 | A6 |
+
+- Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (S04, SVG oder PNG, max. 5 MB).
+- Beispielbilder (Wireframe S05) werden im IM5 **nicht** umgesetzt.
+- «Nicht beurteilbar», wenn leer: A2 ohne `tonalitaet` und `satz_duell`, A3 ohne `lieblingswort`
+  und `nogo_wort`, A4 ohne `wert`, A5 ohne `farbe`, A6 ohne `bildsprache`. A1 ist dank `ansprache`
+  immer beurteilbar.
+
 ## Brand-Check
 
-- Prompt-Basis ist die getestete Version **v2** aus dem Proof of Concept. Den Prompt als eigene
-  Datei ablegen (nicht im PHP-Code verstreut), Platzhalter für Markenprofil und Caption.
+- Prompt-Basis ist die getestete Version **v2** aus dem Proof of Concept: `system/prompts/brand_check_v2.txt`.
+  Platzhalter `{{MARKENPROFIL}}` und `{{CAPTION}}` in PHP ersetzen. Den Prompt nicht im PHP-Code
+  verstreuen und nicht ohne Rückfrage inhaltlich ändern (Änderungen = neue Version v3 als eigene Datei).
 - Kriterien Teil A (Marke): A1 Ansprache und Hausregeln, A2 Tonalität, A3 Wortwahl, A4 Werte,
   A5 Farben, A6 Bildsprache. Urteile: `gruen`, `gelb`, `rot`, `nicht_beurteilbar`.
 - Kriterien Teil B (Qualität): B1 Verständlichkeit, B2 Relevanz für die Zielgruppe im Profil,

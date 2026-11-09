@@ -136,12 +136,17 @@ try {
     $start  = microtime(true);
     $result = ki_brand_check($prompt, $images);
 
-    $data = ['status' => 'success', 'result' => $result];
+    // ---------- 5. Ergebnis vervollständigen: Hinweise filtern, fehlende Angaben, verbesserter Prompt ----------
+    $final = finalize_brand_check_result($result, $entries, $caption);
+
+    $data = ['status' => 'success', 'result' => $final['result']];
     if (BRAND_CHECK_DEBUG) {
         $data['debug'] = [
-            'modell'     => OPENAI_MODEL,
-            'dauer_s'    => round(microtime(true) - $start, 1),
-            'anz_bilder' => count($images),
+            'modell'             => OPENAI_MODEL,
+            'prompt_version'     => BRAND_CHECK_PROMPT_VERSION,
+            'dauer_s'            => round(microtime(true) - $start, 1),
+            'anz_bilder'         => count($images),
+            'hinweise_verworfen' => $final['hinweise_verworfen'], // Messgrösse für den Stabilitätstest
         ];
     }
     respond(200, $data);

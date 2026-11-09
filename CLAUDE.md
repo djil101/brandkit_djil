@@ -48,8 +48,9 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 9. November 2026:
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
   `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln),
-  `test_profile.php` (Testprofil «Studio Morgenlicht»), `brand_check.php` (Profiltext, Prompt füllen),
-  `prompts/` (Prompt-Vorlagen)
+  `test_profile.php` (Testprofil «Studio Morgenlicht»), `brand_check.php` (Profiltext, Prompt füllen,
+  Antwort prüfen und vervollständigen), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
+  `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`)
 
 Konventionen aus dem Boilerplate, bitte beibehalten:
 - Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit
@@ -147,30 +148,44 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 
 ## Brand-Check
 
-- Prompt-Basis ist die getestete Version **v2** aus dem Proof of Concept: `system/prompts/brand_check_v2.txt`.
-  Platzhalter `{{MARKENPROFIL}}` und `{{CAPTION}}` in PHP ersetzen. Den Prompt nicht im PHP-Code
-  verstreuen und nicht ohne Rückfrage inhaltlich ändern (Änderungen = neue Version v3 als eigene Datei).
+- Aktueller Prompt ist **v3**: `system/prompts/brand_check_v3.txt`. Die Konstante
+  `BRAND_CHECK_PROMPT_VERSION` in `system/brand_check.php` schaltet zwischen `v3` und `v2` (Stand PoC,
+  nur noch für den Vorher-nachher-Vergleich; S10 wird nur für v3 gebaut). Platzhalter `{{MARKENPROFIL}}`
+  und `{{CAPTION}}` in PHP ersetzen. Prompts nicht im PHP-Code verstreuen und bestehende Vorlagen nicht
+  ohne Rückfrage inhaltlich ändern (Änderungen = neue Version als eigene Datei).
 - Kriterien Teil A (Marke): A1 Ansprache und Hausregeln, A2 Tonalität, A3 Wortwahl, A4 Werte,
   A5 Farben, A6 Bildsprache. Urteile: `gruen`, `gelb`, `rot`, `nicht_beurteilbar`.
 - Kriterien Teil B (Qualität): B1 Verständlichkeit, B2 Relevanz für die Zielgruppe im Profil,
   B3 Konkret statt behauptet, B4 Glaubwürdigkeit. Urteile: `gruen`, `gelb`, `rot`.
 - Ampel-Definition: gelb nur, wenn eine konkrete, umsetzbare Verbesserung benannt werden kann.
   Gelb ist kein Vorsichtsurteil.
-- Erwartetes JSON der KI:
+- Erwartetes JSON der KI (v3, per `json_schema` erzwungen):
 
 ```json
 {
   "marke": [{"kriterium": "A1", "urteil": "gruen|gelb|rot|nicht_beurteilbar", "begruendung": "...", "beleg": "..."}],
   "qualitaet": [{"kriterium": "B1", "urteil": "gruen|gelb|rot", "begruendung": "...", "beleg": "..."}],
-  "hinweise": ["..."],
-  "verbesserter_prompt": "... (höchstens 200 Wörter)",
-  "weitere_beobachtungen": ["..."],
-  "fehlende_profilangaben": ["..."]
+  "hinweise": [{"kriterium": "A3", "text": "..."}],
+  "weitere_beobachtungen": ["..."]
 }
 ```
 
-- Die Antwort serverseitig validieren (alle Kriterien vorhanden, erlaubte Werte). Bei ungültigem
-  JSON einmal neu versuchen, danach Fehlerzustand. Artefakte wie «[cite: 1]» aus Texten entfernen.
+- Die Antwort serverseitig validieren (alle Kriterien genau einmal, erlaubte Werte). Bei ungültiger
+  Struktur einmal neu versuchen, danach Fehlerzustand. Artefakte wie «[cite: 1]» aus Texten entfernen.
+- Einzelne ungültige Hinweise lösen keinen neuen Versuch aus: Hinweise zu einem unbekannten Kriterium,
+  zu einem Kriterium, das nicht gelb oder rot ist, mit leerem Text oder über 3 Stück werden verworfen,
+  geloggt und im `debug`-Block als `hinweise_verworfen` gezählt (Messgrösse für den Stabilitätstest).
+- PHP ergänzt danach zwei Felder, die Antwort an den Browser hat damit dieselben sechs Felder wie bei v2
+  (`marke`, `qualitaet`, `hinweise`, `verbesserter_prompt`, `weitere_beobachtungen`, `fehlende_profilangaben`):
+  - `fehlende_profilangaben`: Liste von `field_key`-Werten, nur die Felder, die ein «nicht beurteilbar»
+    verursachen (Regel im Abschnitt «Markenprofil»), aus dem Profil berechnet.
+  - `verbesserter_prompt`: aus Vorlagen zusammengesetzt, nicht von der KI (im Test 9.11.2026 lieferte
+    die KI oft einen Prüfauftrag statt einer Überarbeitungsanweisung). Caption-Teil bei Hinweisen zu
+    A1–A4 oder B1–B4 (Marke, Ansprache, Ton, Satz-Duelle als Beispiele, Werte, Lieblings- und
+    No-Go-Wörter, Hausregeln, Hinweise, Caption, «Erfinde keine Details», Schweizer Hochdeutsch bzw.
+    Mundart als Akzent bei `regel_mundart` = `ja`). Bild-Teil bei Hinweisen zu A5 oder A6 (Hinweise,
+    Markenfarben, Farb-Ausnahmen, Bildsprache). Leere Profilfelder lassen ihre Zeile weg.
+    Keine Hinweise: leerer Text.
 - Anzeige im UI: gruen = «Passt», gelb = «Teilweise», rot = «Passt nicht»,
   nicht_beurteilbar = «Nicht beurteilbar» mit Link zur fehlenden Profilangabe.
 - **Teil B ist eine zweite Meinung** (im PoC deutlich weniger zuverlässig als Teil A) und wird
@@ -214,5 +229,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 ## Offene Punkte
 
 - Geprüft am 9.11.2026: `gpt-6.1-terra` lehnt `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`, gesteuert wird nur über `reasoning.effort`.
-- Prompt v3: Zweck des verbesserten Prompts klarer definieren, nur Regeln aus dem Profil übernehmen.
+- Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen` mitzählen.
+- `BRAND_CHECK_DEBUG` in `api/brand-check.php` vor der Abgabe auf `false` setzen.
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

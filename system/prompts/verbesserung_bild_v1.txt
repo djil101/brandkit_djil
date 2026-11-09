@@ -1,0 +1,11 @@
+{{ALLEIN}}Überarbeite das angehängte Bild meines Instagram-Posts, damit es zu meiner Marke passt.
+{{ZUSAMMEN}}Und zum Bild: Überarbeite das angehängte Bild, damit es zu meiner Marke passt.
+
+- Markenfarben: {{FARBEN}}
+- Erlaubte Farb-Ausnahmen: {{FARB_AUSNAHMEN}}
+- Bildsprache: {{BILDSPRACHE}}
+
+Verbessere diese Punkte:
+{{HINWEISE}}
+
+Behalte Motiv und Aussage des Bildes bei.

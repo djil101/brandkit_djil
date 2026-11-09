@@ -10,7 +10,7 @@ require_once __DIR__ . '/brand_check.php';
 
 // ---------- Einstellungen: nur hier ändern (z. B. Terra und Luna im Stabilitätstest vergleichen) ----------
 const OPENAI_URL              = 'https://api.openai.com/v1/responses';
-const OPENAI_MODEL            = 'gpt-6.1-terra';  // Alternative: 'gpt-6-luna'
+const OPENAI_MODEL            = 'gpt-6.1-terra';  // Alternative: 'gpt-6-luna' (im Test 9.11.2026 weniger stabil)
 const OPENAI_REASONING_EFFORT = 'low';            // niedrig: wenig «Nachdenken», stabilere Urteile
 const OPENAI_TEMPERATURE      = null;             // gpt-6.1-terra lehnt temperature ab (HTTP 400), Steuerung über reasoning effort
 const OPENAI_MAX_OUTPUT       = 6000;             // Obergrenze Tokens inkl. Reasoning

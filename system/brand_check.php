@@ -1,15 +1,74 @@
 <?php
 // brand_check.php
 // Hilfsfunktionen für den Brand-Check, die nichts mit dem KI-Anbieter zu tun haben:
-//   - format_profile_for_prompt():   Profilzeilen als lesbaren Text für den Prompt
-//   - build_brand_check_prompt():    Prompt-Vorlage mit Profil und Caption füllen
-//   - brand_check_json_schema():     erwartete Struktur der KI-Antwort (JSON Schema)
-//   - validate_brand_check_result(): KI-Antwort prüfen und bereinigen
+//   - format_profile_for_prompt():    Profilzeilen als lesbaren Text für den Prompt
+//   - build_brand_check_prompt():     Prompt-Vorlage mit Profil und Caption füllen
+//   - brand_check_json_schema():      erwartete Struktur der KI-Antwort (JSON Schema)
+//   - validate_brand_check_result():  KI-Antwort auf ihre Struktur prüfen und bereinigen
+//   - finalize_brand_check_result():  Hinweise filtern, fehlende Profilangaben und
+//                                     verbesserten Prompt in PHP ergänzen (ab v3)
 
 require_once __DIR__ . '/profile_fields.php';
 
-// Prompt-Vorlage (getestete Version v2 aus dem Proof of Concept). Neue Version = neue Datei.
-const BRAND_CHECK_PROMPT_FILE = __DIR__ . '/prompts/brand_check_v2.txt';
+// Prompt-Version: 'v3' (aktuell) oder 'v2' (Stand Proof of Concept, nur für den Vorher-nachher-Vergleich).
+// Neue Version = neue Datei in prompts/, bestehende Vorlagen nicht inhaltlich ändern.
+const BRAND_CHECK_PROMPT_VERSION = 'v3';
+const BRAND_CHECK_PROMPT_FILE    = __DIR__ . '/prompts/brand_check_' . BRAND_CHECK_PROMPT_VERSION . '.txt';
+
+// Vorlagen für den verbesserten Prompt (ab v3 in PHP zusammengesetzt statt von der KI geschrieben)
+const IMPROVE_CAPTION_FILE = __DIR__ . '/prompts/verbesserung_caption_v1.txt';
+const IMPROVE_IMAGE_FILE   = __DIR__ . '/prompts/verbesserung_bild_v1.txt';
+
+// Kriterien und erlaubte Urteile (CLAUDE.md, Abschnitt «Brand-Check»)
+const CRITERIA_MARKE     = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];
+const CRITERIA_QUALITAET = ['B1', 'B2', 'B3', 'B4'];
+const VERDICTS_MARKE     = ['gruen', 'gelb', 'rot', 'nicht_beurteilbar'];
+const VERDICTS_QUALITAET = ['gruen', 'gelb', 'rot'];
+
+const MAX_HINTS = 3;
+// Hinweise zu diesen Kriterien betreffen das Bild, alle anderen die Caption
+const CRITERIA_IMAGE = ['A5', 'A6'];
+
+// Welche Profilfelder ein Kriterium braucht. Sind ALLE leer, ist das Kriterium «nicht beurteilbar»
+// und die Felder landen in fehlende_profilangaben (CLAUDE.md, Abschnitt «Markenprofil»).
+// A1 fehlt absichtlich: Die Ansprache ist Pflicht, A1 ist immer beurteilbar.
+const CRITERION_PROFILE_FIELDS = [
+    'A2' => ['tonalitaet', 'satz_duell'],
+    'A3' => ['lieblingswort', 'nogo_wort'],
+    'A4' => ['wert'],
+    'A5' => ['farbe'],
+    'A6' => ['bildsprache'],
+];
+
+// ---------- Profil und Prompt ----------
+
+/**
+ * Sammelt die Profilzeilen nach field_key, sortiert nach position:
+ *   ['wert' => ['herzlich', 'ehrlich', 'verspielt'], 'markenname' => ['Studio Morgenlicht'], ...]
+ * Unbekannte Keys und leere Werte fallen weg. Zeilenumbrüche werden zu Leerzeichen,
+ * damit jede Angabe im Prompt auf einer Zeile bleibt.
+ */
+function profile_values(array $entries): array
+{
+    $values = [];
+    foreach ($entries as $entry) {
+        $key = $entry['field_key'];
+        if (!isset(PROFILE_FIELDS[$key])) {
+            continue;
+        }
+        $value = trim(preg_replace('/\s+/u', ' ', $entry['value']));
+        if ($value === '') {
+            continue;
+        }
+        $values[$key][(int) $entry['position']] = $value;
+    }
+
+    foreach ($values as $key => $list) {
+        ksort($list);                         // nach position sortieren
+        $values[$key] = array_values($list);  // Schlüssel wieder 0, 1, 2 ...
+    }
+    return $values;
+}
 
 /**
  * Macht aus den Profilzeilen einen Text wie:
@@ -24,41 +83,25 @@ const BRAND_CHECK_PROMPT_FILE = __DIR__ . '/prompts/brand_check_v2.txt';
  */
 function format_profile_for_prompt(array $entries): string
 {
-    // 1. Werte nach field_key sammeln, unbekannte Keys ignorieren
-    $valuesByField = [];
-    foreach ($entries as $entry) {
-        $key = $entry['field_key'];
-        if (!isset(PROFILE_FIELDS[$key])) {
-            continue;
-        }
-        // Zeilenumbrüche aus Freitext entfernen, damit jede Angabe eine Zeile bleibt
-        $value = trim(preg_replace('/\s+/u', ' ', $entry['value']));
-        if ($value === '') {
-            continue;
-        }
-        $valuesByField[$key][(int) $entry['position']] = $value;
-    }
+    $values = profile_values($entries);
 
-    // 2. In der Reihenfolge von PROFILE_FIELDS je eine Zeile schreiben
     $lines = [];
     foreach (PROFILE_FIELDS as $key => $field) {
-        if (empty($valuesByField[$key])) {
+        if (empty($values[$key])) {
             $lines[] = $field['label'] . ': keine Angabe';
-            continue;
+        } elseif ($key === 'satz_duell') {
+            $lines[] = $field['label'] . ': ' . quote_sentences($values[$key], ', ');
+        } else {
+            $lines[] = $field['label'] . ': ' . implode(', ', $values[$key]);
         }
-
-        $values = $valuesByField[$key];
-        ksort($values); // nach position sortieren
-
-        // Ganze Sätze in «» setzen, damit klar ist, wo ein Satz aufhört
-        if ($key === 'satz_duell') {
-            $values = array_map(fn($v) => '«' . $v . '»', $values);
-        }
-
-        $lines[] = $field['label'] . ': ' . implode(', ', $values);
     }
-
     return implode("\n", $lines);
+}
+
+/** Ganze Sätze in «» setzen, damit klar ist, wo ein Satz aufhört. */
+function quote_sentences(array $sentences, string $separator): string
+{
+    return implode($separator, array_map(fn($s) => '«' . $s . '»', $sentences));
 }
 
 /**
@@ -68,24 +111,22 @@ function format_profile_for_prompt(array $entries): string
  */
 function build_brand_check_prompt(string $profileText, string $caption): string
 {
-    $template = file_get_contents(BRAND_CHECK_PROMPT_FILE);
-    if ($template === false) {
-        throw new RuntimeException('Prompt-Vorlage nicht gefunden: ' . BRAND_CHECK_PROMPT_FILE);
-    }
-
-    return strtr($template, [
+    return strtr(read_template(BRAND_CHECK_PROMPT_FILE), [
         '{{MARKENPROFIL}}' => $profileText,
         '{{CAPTION}}'      => $caption,
     ]);
 }
 
-// ---------- Antwort der KI ----------
+function read_template(string $file): string
+{
+    $template = file_get_contents($file);
+    if ($template === false) {
+        throw new RuntimeException('Prompt-Vorlage nicht gefunden: ' . $file);
+    }
+    return $template;
+}
 
-// Kriterien und erlaubte Urteile (CLAUDE.md, Abschnitt «Brand-Check»)
-const CRITERIA_MARKE      = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'];
-const CRITERIA_QUALITAET  = ['B1', 'B2', 'B3', 'B4'];
-const VERDICTS_MARKE      = ['gruen', 'gelb', 'rot', 'nicht_beurteilbar'];
-const VERDICTS_QUALITAET  = ['gruen', 'gelb', 'rot'];
+// ---------- Antwort der KI: Struktur ----------
 
 /**
  * JSON Schema der erwarteten Antwort. Die KI-API erzwingt damit die Struktur
@@ -108,26 +149,49 @@ function brand_check_json_schema(): array
     ];
     $stringList = ['type' => 'array', 'items' => ['type' => 'string']];
 
-    return [
-        'type' => 'object',
-        'additionalProperties' => false,
-        'required' => ['marke', 'qualitaet', 'hinweise', 'verbesserter_prompt',
-                       'weitere_beobachtungen', 'fehlende_profilangaben'],
-        'properties' => [
-            'marke'                  => ['type' => 'array', 'items' => $verdictItem(CRITERIA_MARKE, VERDICTS_MARKE)],
-            'qualitaet'              => ['type' => 'array', 'items' => $verdictItem(CRITERIA_QUALITAET, VERDICTS_QUALITAET)],
+    $properties = [
+        'marke'     => ['type' => 'array', 'items' => $verdictItem(CRITERIA_MARKE, VERDICTS_MARKE)],
+        'qualitaet' => ['type' => 'array', 'items' => $verdictItem(CRITERIA_QUALITAET, VERDICTS_QUALITAET)],
+    ];
+
+    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
+        // v2: Hinweise als Texte, verbesserter Prompt und fehlende Angaben kommen von der KI
+        $properties += [
             'hinweise'               => $stringList,
             'verbesserter_prompt'    => ['type' => 'string'],
             'weitere_beobachtungen'  => $stringList,
             'fehlende_profilangaben' => $stringList,
-        ],
+        ];
+    } else {
+        // v3: jeder Hinweis gehört zu einem Kriterium
+        $properties += [
+            'hinweise' => ['type' => 'array', 'items' => [
+                'type' => 'object',
+                'additionalProperties' => false,
+                'required' => ['kriterium', 'text'],
+                'properties' => [
+                    'kriterium' => ['type' => 'string', 'enum' => array_merge(CRITERIA_MARKE, CRITERIA_QUALITAET)],
+                    'text'      => ['type' => 'string'],
+                ],
+            ]],
+            'weitere_beobachtungen' => $stringList,
+        ];
+    }
+
+    return [
+        'type' => 'object',
+        'additionalProperties' => false,
+        'required' => array_keys($properties),
+        'properties' => $properties,
     ];
 }
 
 /**
- * Prüft die (bereits mit json_decode umgewandelte) Antwort der KI und gibt sie bereinigt zurück:
- * Kriterien sortiert (A1 bis A6, B1 bis B4), Artefakte wie «[cite: 1]» entfernt, Texte getrimmt.
- * Bei einem Fehler: UnexpectedValueException mit Grund. Der Aufrufer versucht es dann einmal neu.
+ * Prüft die (bereits mit json_decode umgewandelte) Antwort der KI auf ihre Struktur und gibt sie
+ * bereinigt zurück: Kriterien sortiert (A1 bis A6, B1 bis B4), Artefakte wie «[cite: 1]» entfernt,
+ * Texte getrimmt. Bei einem Strukturfehler: UnexpectedValueException. Der Aufrufer versucht es
+ * dann einmal neu. Inhaltliche Fehler einzelner Hinweise führen nicht zu einem neuen Versuch,
+ * die filtert finalize_brand_check_result() heraus.
  */
 function validate_brand_check_result(mixed $data): array
 {
@@ -135,13 +199,23 @@ function validate_brand_check_result(mixed $data): array
         throw new UnexpectedValueException('Antwort ist kein JSON-Objekt');
     }
 
-    return [
-        'marke'                  => validate_verdicts($data['marke'] ?? null, 'marke', CRITERIA_MARKE, VERDICTS_MARKE),
-        'qualitaet'              => validate_verdicts($data['qualitaet'] ?? null, 'qualitaet', CRITERIA_QUALITAET, VERDICTS_QUALITAET),
-        'hinweise'               => validate_string_list($data['hinweise'] ?? null, 'hinweise'),
-        'verbesserter_prompt'    => validate_string($data['verbesserter_prompt'] ?? null, 'verbesserter_prompt'),
-        'weitere_beobachtungen'  => validate_string_list($data['weitere_beobachtungen'] ?? null, 'weitere_beobachtungen'),
-        'fehlende_profilangaben' => validate_string_list($data['fehlende_profilangaben'] ?? null, 'fehlende_profilangaben'),
+    $result = [
+        'marke'     => validate_verdicts($data['marke'] ?? null, 'marke', CRITERIA_MARKE, VERDICTS_MARKE),
+        'qualitaet' => validate_verdicts($data['qualitaet'] ?? null, 'qualitaet', CRITERIA_QUALITAET, VERDICTS_QUALITAET),
+    ];
+
+    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
+        return $result + [
+            'hinweise'               => validate_string_list($data['hinweise'] ?? null, 'hinweise'),
+            'verbesserter_prompt'    => validate_string($data['verbesserter_prompt'] ?? null, 'verbesserter_prompt'),
+            'weitere_beobachtungen'  => validate_string_list($data['weitere_beobachtungen'] ?? null, 'weitere_beobachtungen'),
+            'fehlende_profilangaben' => validate_string_list($data['fehlende_profilangaben'] ?? null, 'fehlende_profilangaben'),
+        ];
+    }
+
+    return $result + [
+        'hinweise'              => validate_hint_list($data['hinweise'] ?? null),
+        'weitere_beobachtungen' => validate_string_list($data['weitere_beobachtungen'] ?? null, 'weitere_beobachtungen'),
     ];
 }
 
@@ -183,6 +257,23 @@ function validate_verdicts(mixed $list, string $name, array $criteria, array $ve
     return $sorted;
 }
 
+/** v3: Liste von {kriterium, text}. Nur die Struktur wird geprüft, der Inhalt später. */
+function validate_hint_list(mixed $list): array
+{
+    if (!is_array($list) || !array_is_list($list)) {
+        throw new UnexpectedValueException('hinweise fehlt oder ist keine Liste');
+    }
+    return array_map(function ($hint) {
+        if (!is_array($hint) || !is_string($hint['kriterium'] ?? null)) {
+            throw new UnexpectedValueException('hinweise: Eintrag ohne Kriterium');
+        }
+        return [
+            'kriterium' => $hint['kriterium'],
+            'text'      => validate_string($hint['text'] ?? null, 'hinweise.text'),
+        ];
+    }, $list);
+}
+
 function validate_string_list(mixed $list, string $name): array
 {
     if (!is_array($list) || !array_is_list($list)) {
@@ -200,4 +291,166 @@ function validate_string(mixed $text, string $name): string
     }
     $text = preg_replace('/\s*\[cite[^\]]*\]/iu', '', $text);
     return trim($text);
+}
+
+// ---------- Ergebnis vervollständigen (ab v3) ----------
+
+/**
+ * Macht aus der geprüften KI-Antwort das Ergebnis für den Browser. Ab v3:
+ *   1. Hinweise filtern: nur bekannte Kriterien mit gelb oder rot, nicht leer, höchstens 3.
+ *      Verworfene Hinweise werden geloggt und gezählt, aber nicht neu angefragt.
+ *   2. fehlende_profilangaben aus dem Profil berechnen.
+ *   3. verbesserter_prompt aus den Vorlagen zusammensetzen.
+ * Das Ergebnis hat bei v2 und v3 dieselben Felder in derselben Reihenfolge.
+ *
+ * Gibt ['result' => ..., 'hinweise_verworfen' => Anzahl] zurück.
+ */
+function finalize_brand_check_result(array $result, array $entries, string $caption): array
+{
+    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
+        return ['result' => $result, 'hinweise_verworfen' => 0];
+    }
+
+    // Urteil pro Kriterium nachschlagen können: ['A1' => 'gruen', ...]
+    $verdicts = array_column(array_merge($result['marke'], $result['qualitaet']), 'urteil', 'kriterium');
+
+    $hints = [];
+    $dropped = 0;
+    foreach ($result['hinweise'] as $hint) {
+        $verdict = $verdicts[$hint['kriterium']] ?? null;
+        $reason = match (true) {
+            $verdict === null                          => 'unbekanntes Kriterium',
+            !in_array($verdict, ['gelb', 'rot'], true) => "Kriterium ist $verdict",
+            $hint['text'] === ''                       => 'leerer Text',
+            count($hints) >= MAX_HINTS                 => 'mehr als ' . MAX_HINTS . ' Hinweise',
+            default                                    => null,
+        };
+        if ($reason !== null) {
+            $dropped++;
+            error_log("Brand-Check: Hinweis zu {$hint['kriterium']} verworfen ($reason)");
+            continue;
+        }
+        $hints[] = $hint;
+    }
+
+    $values = profile_values($entries);
+
+    return [
+        'result' => [
+            'marke'                  => $result['marke'],
+            'qualitaet'              => $result['qualitaet'],
+            'hinweise'               => $hints,
+            'verbesserter_prompt'    => build_improved_prompt($values, $hints, $caption),
+            'weitere_beobachtungen'  => $result['weitere_beobachtungen'],
+            'fehlende_profilangaben' => missing_profile_fields($values),
+        ],
+        'hinweise_verworfen' => $dropped,
+    ];
+}
+
+/** field_key-Werte der Kriterien, bei denen alle nötigen Profilfelder leer sind. */
+function missing_profile_fields(array $values): array
+{
+    $missing = [];
+    foreach (CRITERION_PROFILE_FIELDS as $fields) {
+        $allEmpty = true;
+        foreach ($fields as $key) {
+            if (!empty($values[$key])) {
+                $allEmpty = false;
+            }
+        }
+        if ($allEmpty) {
+            $missing = array_merge($missing, $fields);
+        }
+    }
+    return $missing;
+}
+
+/**
+ * Setzt den verbesserten Prompt zum Einfügen in ChatGPT, Claude oder Gemini zusammen:
+ *   - Caption-Teil, wenn es Hinweise zu A1 bis A4 oder B1 bis B4 gibt
+ *   - Bild-Teil, wenn es Hinweise zu A5 oder A6 gibt
+ * Keine Hinweise: leerer Text (dann gibt es nichts zu verbessern).
+ */
+function build_improved_prompt(array $values, array $hints, string $caption): string
+{
+    $captionHints = [];
+    $imageHints = [];
+    foreach ($hints as $hint) {
+        if (in_array($hint['kriterium'], CRITERIA_IMAGE, true)) {
+            $imageHints[] = $hint['text'];
+        } else {
+            $captionHints[] = $hint['text'];
+        }
+    }
+
+    // Profilwert als Text, null wenn leer (dann fällt die Zeile in der Vorlage weg)
+    $list = fn(string $key) => empty($values[$key]) ? null : implode(', ', $values[$key]);
+    $bullets = fn(array $texts) => implode("\n", array_map(fn($t) => '- ' . $t, $texts));
+
+    $parts = [];
+
+    if ($captionHints) {
+        $mundart = ($values['regel_mundart'][0] ?? null) === 'ja';
+        $parts[] = fill_template(read_template(IMPROVE_CAPTION_FILE), [
+            'MARKENNAME'        => $list('markenname'),
+            'BRANCHE'           => $list('branche'),
+            'ANSPRACHE'         => $list('ansprache'),
+            'TONALITAET'        => $list('tonalitaet'),
+            'SATZ_DUELLE'       => empty($values['satz_duell']) ? null : quote_sentences($values['satz_duell'], ' '),
+            'WERTE'             => $list('wert'),
+            'LIEBLINGSWOERTER'  => $list('lieblingswort'),
+            'NOGO_WOERTER'      => $list('nogo_wort'),
+            'REGEL_EMOJIS'      => $list('regel_emojis'),
+            'REGEL_MUNDART'     => $list('regel_mundart'),
+            'REGEL_GENDERN'     => $list('regel_gendern'),
+            'REGEL_ANGLIZISMEN' => $list('regel_anglizismen'),
+            'HINWEISE'          => $bullets($captionHints),
+            'CAPTION'           => $caption,
+            // Schalter: '' = Zeile behalten, null = Zeile weglassen
+            'OHNE_MUNDART'      => $mundart ? null : '',
+            'MIT_MUNDART'       => $mundart ? '' : null,
+        ]);
+    }
+
+    if ($imageHints) {
+        $alone = empty($parts);
+        $parts[] = fill_template(read_template(IMPROVE_IMAGE_FILE), [
+            'FARBEN'         => $list('farbe'),
+            'FARB_AUSNAHMEN' => $list('farbe_ausnahme'),
+            'BILDSPRACHE'    => $list('bildsprache'),
+            'HINWEISE'       => $bullets($imageHints),
+            'ALLEIN'         => $alone ? '' : null,
+            'ZUSAMMEN'       => $alone ? null : '',
+        ]);
+    }
+
+    return implode("\n\n", $parts);
+}
+
+/**
+ * Füllt eine Vorlage Zeile für Zeile:
+ *   - Ist ein Platzhalter einer Zeile null, fällt die ganze Zeile weg
+ *     (z. B. «- Bildsprache: {{BILDSPRACHE}}» bei leerem Profilfeld).
+ *   - Sonst werden die Platzhalter der Zeile ersetzt (strtr: in einem Durchgang,
+ *     Platzhalter in der Caption werden nicht nochmals ersetzt).
+ */
+function fill_template(string $template, array $values): string
+{
+    $replace = [];
+    foreach ($values as $key => $value) {
+        $replace['{{' . $key . '}}'] = $value;
+    }
+
+    $lines = [];
+    foreach (explode("\n", $template) as $line) {
+        preg_match_all('/\{\{[A-Z_]+\}\}/', $line, $matches);
+        foreach ($matches[0] as $placeholder) {
+            if (($replace[$placeholder] ?? null) === null) {
+                continue 2; // Zeile weglassen
+            }
+        }
+        $lines[] = strtr($line, array_filter($replace, fn($v) => $v !== null));
+    }
+    return trim(implode("\n", $lines));
 }

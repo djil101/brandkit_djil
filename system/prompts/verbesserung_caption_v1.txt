@@ -1,0 +1,30 @@
+Überarbeite die Caption meines Instagram-Posts.
+
+Meine Marke: {{MARKENNAME}} ({{BRANCHE}})
+
+Halte dich an diese Regeln meiner Marke:
+- Ansprache: {{ANSPRACHE}}-Form
+- Ton: {{TONALITAET}}
+- So klingt die Marke, nur als Beispiele für den Ton, nicht wörtlich übernehmen: {{SATZ_DUELLE}}
+- Die Caption soll diese Werte spürbar machen: {{WERTE}}
+- Verwende, wo es natürlich passt: {{LIEBLINGSWOERTER}}
+- Diese Wörter nie verwenden: {{NOGO_WOERTER}}
+- Emojis: {{REGEL_EMOJIS}}
+- Mundart: {{REGEL_MUNDART}}
+- Gendern: {{REGEL_GENDERN}}
+- Anglizismen: {{REGEL_ANGLIZISMEN}}
+
+Verbessere diese Punkte:
+{{HINWEISE}}
+
+Aktuelle Caption:
+"""
+{{CAPTION}}
+"""
+
+Erfinde keine Details, die nicht in der Caption stehen (keine Namen, Orte,
+Zahlen oder Erlebnisse). Fehlt ein konkretes Detail, setze einen Platzhalter
+in eckigen Klammern, z. B. [Ort des Shootings].
+{{OHNE_MUNDART}}Schreibe auf Schweizer Hochdeutsch (ss statt ß).
+{{MIT_MUNDART}}Schreibe auf Schweizer Hochdeutsch (ss statt ß), Mundart ist als Akzent erlaubt.
+Gib nur die überarbeitete Caption aus.

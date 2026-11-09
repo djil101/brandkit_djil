@@ -1,4 +1,4 @@
-# Stabilitätstest Brand-Check · 9. November 2026
+# Stabilitätstest und Modellvergleich Brand-Check · 9. November 2026
 
 ## Setup
 - Modell: `gpt-6.1-terra`, Reasoning-Effort `low`, ohne Temperatur
@@ -44,6 +44,38 @@
 5. A4 auf Werte fokussieren, Abgrenzung zu B3 (beide empfehlen «konkreten Moment»).
 6. B2 schärfer definieren: Wann ist Nutzen «klar», wann «allgemein»?
 
+## Vergleich: 10 Läufe mit `gpt-6-luna` (gleiches Setup)
+
+| Kriterium | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Luna | Terra |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | g | g | g | y | g | g | g | g | g | g | 9/10 | 10/10 |
+| A2 | g | g | g | g | g | g | g | g | g | g | 10/10 | 10/10 |
+| A3 | r | r | r | r | r | r | r | r | r | r | 10/10 | 10/10 |
+| A4 | g | y | g | g | g | g | g | g | g | g | 9/10 | 7/10 |
+| A5 | g | y | y | g | g | g | y | y | g | g | **6/10** | 9/10 |
+| A6 | nb | nb | nb | nb | nb | nb | nb | nb | nb | nb | 10/10 | 10/10 |
+| B1 | g | g | g | g | g | g | g | g | g | g | 10/10 | 10/10 |
+| B2 | y | g | g | y | y | g | g | g | y | g | 6/10 | 5/10 |
+| B3 | y | y | y | y | y | y | g | y | y | y | 9/10 | 10/10 |
+| B4 | y | y | y | g | y | y | g | y | y | y | 8/10 | 10/10 |
+| Verbesserter Prompt brauchbar | nein | nein | nein | nein | leer | nein | leer | leer | leer | leer | **0/10** | 7/10 |
+
+- Antwortzeit gleich (12 bis 15 s), Luna kostet rund einen Zehntel.
+- Luna: A5 schwankt stark (Palette «prägt das Bild nicht als bewusstes Gestaltungselement»),
+  der verbesserte Prompt ist in keinem Lauf brauchbar (5× Prüfauftrag, 5× leer).
+- Luna besser: `fehlende_profilangaben` ohne Rauschen (keine «Farb-Ausnahmen»), keine Verwechslung
+  der Du-Perspektive.
+
+**Entscheid:** `gpt-6.1-terra` bleibt. Der Kostenvorteil von Luna wiegt die schlechtere Stabilität bei A5
+und den unbrauchbaren verbesserten Prompt nicht auf; die Kosten pro Check sind bei Terra ohnehin gering.
+
+## Erkenntnis zum verbesserten Prompt
+Das Feld scheitert bei beiden Modellen (Terra 3 von 11, Luna 10 von 10 unbrauchbar). Die KI soll im selben
+Schritt prüfen und einen Prompt für eine andere KI schreiben und verwechselt die beiden Aufgaben.
+Option für v3: den verbesserten Prompt nicht mehr von der KI erzeugen lassen, sondern in PHP aus einer
+Vorlage zusammensetzen (Markenregeln aus dem Profil + `hinweise` der KI), wie das KI-Briefing auf S08.
+
 ## Offen
-- Gleicher Test mit `gpt-6-luna` (Modellvergleich)
-- Danach Prompt v3 und erneut 10 Läufe zum Vorher-nachher-Vergleich
+- Entscheid zur Erzeugung des verbesserten Prompts (KI oder PHP-Vorlage)
+- Prompt v3 und erneut 10 Läufe mit Terra zum Vorher-nachher-Vergleich
+- B4 mit einem wirklich guten Post prüfen (wird B4 dort grün?)

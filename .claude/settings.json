@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./system/config.php)",
+      "Edit(./system/config.php)",
+      "Read(./.idea/**)",
+      "Read(./.vscode/**)"
+    ]
+  }
+}

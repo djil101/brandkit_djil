@@ -213,6 +213,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 
 ## Offene Punkte
 
-- Beim ersten API-Aufruf prüfen, ob `gpt-6.1-terra` den Parameter `temperature` akzeptiert.
+- Geprüft am 9.11.2026: `gpt-6.1-terra` lehnt `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`, gesteuert wird nur über `reasoning.effort`.
 - Prompt v3: Zweck des verbesserten Prompts klarer definieren, nur Regeln aus dem Profil übernehmen.
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

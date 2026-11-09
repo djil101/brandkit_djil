@@ -1,3 +1,4 @@
+/* exported authReady */
 const authReady = (async function () {
   const response = await fetch("/api/protected.php", {
     credentials: "include",

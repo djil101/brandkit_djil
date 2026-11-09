@@ -1,0 +1,174 @@
+# Brandkit: Projektkontext für Claude Code
+
+Brandkit ist ein Webtool für Selbstständige und kleine Unternehmen (Arbeitstitel, eigenes Produkt).
+Es hält die Markenidentität in einem Markenprofil fest, erzeugt daraus ein KI-Briefing zum Kopieren
+und prüft Instagram-Posts, die mit externer KI (ChatGPT, Claude, Gemini) erstellt wurden, per Brand-Check.
+Brandkit ist **kein Content-Generator**: Es führt durch die eigene Marke und gibt Rückmeldungen.
+
+Kontext: Prototyp im Modul Interaktive Medien 5 (FHGR, HS26), Vorstufe zum Bachelor-Lehrprojekt.
+Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projekt, technische und prozessuale Doku.
+
+## So arbeiten wir zusammen
+
+- Ich (Damiana) verstehe Code, schreibe ihn aber nicht auswendig. **Erkläre, was du tust und warum**,
+  kurz und verständlich. Ich muss jede Zeile an der Präsentation erklären können.
+- Kleine Schritte: eine Funktion oder ein Screen pro Auftrag. Bei grösseren Aufgaben zuerst einen Plan zeigen.
+- Keine grossen Umbauten, keine neuen Frameworks, Bibliotheken oder Build-Tools ohne Rückfrage.
+- Halte dich an die bestehenden Muster aus dem IM4-Boilerplate, statt eigene Konventionen einzuführen.
+- Wenn etwas unklar ist oder mehrere sinnvolle Wege gibt: fragen statt raten.
+- Nach jedem funktionierenden Schritt vorschlagen, was ich committen soll (kurze Commit-Message auf Deutsch).
+
+## Stack und Hosting
+
+- Frontend: HTML, CSS, Vanilla JavaScript (fetch auf JSON-Endpunkte). Kein npm, kein Build-Schritt.
+- Backend: PHP mit JSON-API-Endpunkten im Ordner `api/`.
+- Datenbank: MariaDB 10.11, Zugriff nur über PDO mit Prepared Statements.
+- Login: PHP-Sessions aus dem IM4-Boilerplate (Registrieren, Login, geschützte Seiten).
+- Hosting: Hostpoint (FHGR-Server), Website https://brandkit.afopulax.myhostpoint.ch
+- Deployment: PhpStorm SFTP-Upload, kein automatisches Deployment. Dateien, die du änderst,
+  muss ich selbst hochladen. Weise mich nach Änderungen darauf hin, welche Dateien betroffen sind.
+- KI-API für den Brand-Check: multimodal (Bild und Text), Antwort als JSON, tiefe Temperatur.
+  Anbieter noch offen (Claude oder OpenAI). Den API-Aufruf in einer eigenen PHP-Funktion kapseln,
+  damit der Anbieter austauschbar bleibt.
+
+## Projektstruktur
+
+Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 9. November 2026:
+
+- `index.html`, `login.html`, `register.html`, `protected.html`: Seiten im Root
+  (noch Boilerplate, englische Texte, `lang="en"`, wird auf `de-CH` umgestellt)
+- `api/`: JSON-Endpunkte `register.php`, `login.php`, `logout.php`, `protected.php`
+- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `logout.js`) plus `auth.js`
+- `css/style.css`: einziges Stylesheet
+- `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
+  `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen)
+
+Konventionen aus dem Boilerplate, bitte beibehalten:
+- Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit
+  (PDO, `ERRMODE_EXCEPTION`, `utf8mb4`).
+- Request-Body als JSON (`json_decode(file_get_contents("php://input"), true)`),
+  Antwort als JSON mit `status` (`success` oder `error`) und bei Fehlern `message`.
+- Session-Keys: `$_SESSION['user_id']` und `$_SESSION['email']`. Nach dem Login
+  `session_regenerate_id(true)`, Session-Cookie `httponly`. Passwörter mit `password_hash` / `password_verify`.
+- Geschützte Seiten laden zuerst `js/auth.js`. Das Promise `authReady` ruft `/api/protected.php` auf,
+  leitet bei 401 auf `/login.html` um und liefert sonst `user_id` und `email`.
+- Pfade im Frontend sind absolut ab Root (`/api/...`), die Website läuft im Root der Subdomain.
+- Jede neue oder geänderte Tabelle auch in `system/db.sql` nachführen.
+- Bekannte Unstimmigkeit: `api/protected.php` antwortet bei 401 mit `error` statt `status`/`message`.
+
+## Sicherheit und Datenschutz (nicht verhandelbar)
+
+- `system/config.php` enthält DB-Passwort und API-Key. **Nie lesen, nie ausgeben, nie committen.**
+  Für Konstanten und Variablennamen gilt `system/config.example.php` (ohne echte Werte).
+- `config.php`, `.idea/` und `.vscode/` stehen in `.gitignore` und bleiben dort.
+- Der Ordner `system/` ist per `.htaccess` (`Require all denied`) gesperrt. Nichts Öffentliches dort ablegen.
+- Alle Datenbankzugriffe mit Prepared Statements. Benutzereingaben serverseitig validieren,
+  Ausgaben mit `htmlspecialchars` escapen.
+- Geschützte API-Endpunkte prüfen immer zuerst die Session.
+- API-Key nur serverseitig in PHP verwenden, nie ins JavaScript oder in eine Antwort an den Browser.
+- **Bilder aus dem Brand-Check werden nicht dauerhaft gespeichert.** Nur für den API-Aufruf
+  verarbeiten und danach löschen.
+- **Keine Brand-Check-Historie** im IM5: Dauerhaft gespeichert wird nur das Markenprofil
+  (plus angenommene oder abgelehnte Profilvorschläge).
+- Keine echten Kund:innendaten, keine erkennbaren Personen in Testdaten. Als Beispielmarke
+  «Studio Morgenlicht» (fiktiv, Familien- und Porträtfotografie in Chur) verwenden.
+
+## Screens (gemäss User Flow V1.2 und Wireframes)
+
+| Nr. | Screen | Hinweise |
+|---|---|---|
+| S01 | Landingpage | Gestaltung gemäss Figma «Landingpage V4» |
+| S02 | Registrieren | aus dem Boilerplate |
+| S03 | Login | Nach Login prüfen: Profil vorhanden? Nein → S04, Ja → S06 |
+| S04 | Onboarding Schnellstart | Pflichtfelder, Logo-Upload optional |
+| S05 | Onboarding Vertiefung | alles freiwillig |
+| S06 | Dashboard | Profilstatus; bei unvollständigem Profil Hinweis «Check wird ungenauer» |
+| S07 | Markenprofil bearbeiten | Abschnitte mit Status vollständig/unvollständig |
+| S08 | KI-Briefing | Text aus den Profildaten zusammengesetzt (Vorlage, **keine KI nötig**), Kopieren-Button |
+| S09 | Brand-Check Eingabe | Upload Bild/Karussell, Caption, Plattform Instagram; Fehlerzustand |
+| S10 | Prüfergebnis | Teil A, Teil B, weitere Beobachtungen, verbesserter Prompt; Lade- und Fehlerzustand |
+| S11 | Profilvorschlag | Overlay auf S10, Vorschläge einzeln annehmen oder ablehnen |
+
+Flow-Regeln:
+- Onboarding-Abbruch speichert einen Profil-Entwurf. Beim nächsten Login geht es dort weiter.
+- Unvollständiges Profil: Prüfen bleibt möglich, betroffene Kriterien werden «nicht beurteilbar».
+- Fehlerzustände: Eingabe ungültig (Format, Grösse) → Meldung auf S09; KI nicht erreichbar oder
+  ungültige Antwort → Fehlerzustand S10, Eingaben bleiben erhalten.
+- Die KI ändert das Profil nie selbst: Sie schlägt vor, die Person bestätigt.
+- Buttons auf S10: «Post verbessern», «Profil erweitern» (öffnet S11), «Abschliessen».
+- Mobile ist für S09 und S10 Pflicht, die restlichen Screens sollen mindestens nutzbar sein.
+
+## Markenprofil (Felder)
+
+Pflicht: Markenname, Branche, Angebot in einem Satz, Ansprache (Du/Sie).
+Freiwillig: Zielgruppe, Region, Werte (bis 3), Tonalität/Sprachfarbe (inkl. Satz-Duelle),
+Hausregeln (Emojis, Mundart, Gendern, Anglizismen), Wortwahl (Lieblingswörter, No-Go-Wörter),
+Markenfarben (Hex) inkl. erlaubter Ausnahmen, Bildsprache, Logo.
+Jede Angabe kennt ihre Herkunft: selbst festgelegt oder von der KI vorgeschlagen und bestätigt.
+
+## Brand-Check
+
+- Prompt-Basis ist die getestete Version **v2** aus dem Proof of Concept. Den Prompt als eigene
+  Datei ablegen (nicht im PHP-Code verstreut), Platzhalter für Markenprofil und Caption.
+- Kriterien Teil A (Marke): A1 Ansprache und Hausregeln, A2 Tonalität, A3 Wortwahl, A4 Werte,
+  A5 Farben, A6 Bildsprache. Urteile: `gruen`, `gelb`, `rot`, `nicht_beurteilbar`.
+- Kriterien Teil B (Qualität): B1 Verständlichkeit, B2 Relevanz für die Zielgruppe im Profil,
+  B3 Konkret statt behauptet, B4 Glaubwürdigkeit. Urteile: `gruen`, `gelb`, `rot`.
+- Ampel-Definition: gelb nur, wenn eine konkrete, umsetzbare Verbesserung benannt werden kann.
+  Gelb ist kein Vorsichtsurteil.
+- Erwartetes JSON der KI:
+
+```json
+{
+  "marke": [{"kriterium": "A1", "urteil": "gruen|gelb|rot|nicht_beurteilbar", "begruendung": "...", "beleg": "..."}],
+  "qualitaet": [{"kriterium": "B1", "urteil": "gruen|gelb|rot", "begruendung": "...", "beleg": "..."}],
+  "hinweise": ["..."],
+  "verbesserter_prompt": "... (höchstens 200 Wörter)",
+  "weitere_beobachtungen": ["..."],
+  "fehlende_profilangaben": ["..."]
+}
+```
+
+- Die Antwort serverseitig validieren (alle Kriterien vorhanden, erlaubte Werte). Bei ungültigem
+  JSON einmal neu versuchen, danach Fehlerzustand. Artefakte wie «[cite: 1]» aus Texten entfernen.
+- Anzeige im UI: gruen = «Passt», gelb = «Teilweise», rot = «Passt nicht»,
+  nicht_beurteilbar = «Nicht beurteilbar» mit Link zur fehlenden Profilangabe.
+- **Teil B ist eine zweite Meinung** (im PoC deutlich weniger zuverlässig als Teil A) und wird
+  visuell zurückhaltender dargestellt, mit dem Hinweis, dass sie ein Denkanstoss ist.
+- Upload: JPG oder PNG, max. 10 MB pro Bild, bis 10 Bilder (Karussell). Nur Instagram.
+
+## Design
+
+Visuelle Vorlage: Figma-Datei «Brand KI-Content Kit – Wireframes IM5 V1»
+(https://www.figma.com/design/V6UWdgEuAlGBJaJwmFUFvc), Seiten «01 · Wireframes Desktop» und
+«06 · Landingpage V4». Farben als CSS-Variablen in `:root` anlegen und überall verwenden:
+
+```css
+--color-primary: #693DD2;      /* Lila, Buttons und Akzente */
+--color-accent: #F2A8D3;       /* Pink */
+--color-text: #251742;
+--color-text-muted: #6F6680;
+--color-bg: #FBFAFD;
+--color-surface: #FFFFFF;
+--color-surface-tint: #F7F1FF;
+--color-border: #E2D7EF;
+--color-ok-bg: #D9F3EA;   --color-ok-text: #2A7659;      /* Passt */
+--color-warn-bg: #FFF1D6; --color-warn-text: #94631D;    /* Teilweise */
+--color-na-bg: #E9E8EF;   --color-na-text: #6A6675;      /* Nicht beurteilbar */
+```
+
+Schriften (Google Fonts): Nunito (Titel, Labels, Buttons), PT Sans (Fliesstext).
+Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
+
+## Texte und Sprache
+
+- Alle UI-Texte auf Schweizer Hochdeutsch: **ss statt ß**, Anführungszeichen «».
+- Du-Form. Genderneutral, sonst mit Doppelpunkt (Kund:innen).
+- Keine Gedankenstriche (—) in UI-Texten.
+- Code, Variablen und Kommentare dürfen englisch oder deutsch sein, aber einheitlich pro Datei.
+
+## Offene Punkte
+
+- Anbieter der KI-API entscheiden (Claude oder OpenAI).
+- Prompt v3: Zweck des verbesserten Prompts klarer definieren, nur Regeln aus dem Profil übernehmen.
+- Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

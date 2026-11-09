@@ -1,3 +1,4 @@
+/* global authReady */
 window.addEventListener("load", async function () {
   const user = await authReady;
   if (!user) return;

@@ -27,9 +27,14 @@ Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projek
 - Hosting: Hostpoint (FHGR-Server), Website https://brandkit.afopulax.myhostpoint.ch
 - Deployment: PhpStorm SFTP-Upload, kein automatisches Deployment. Dateien, die du änderst,
   muss ich selbst hochladen. Weise mich nach Änderungen darauf hin, welche Dateien betroffen sind.
-- KI-API für den Brand-Check: multimodal (Bild und Text), Antwort als JSON, tiefe Temperatur.
-  Anbieter noch offen (Claude oder OpenAI). Den API-Aufruf in einer eigenen PHP-Funktion kapseln,
-  damit der Anbieter austauschbar bleibt.
+- KI-API für den Brand-Check: **OpenAI Responses API**, Modell `gpt-6.1-terra` (multimodal, Bild und Text).
+  Antwort per `json_schema` (`strict`) erzwungen, `store: false`. Gesteuert über einen **niedrigen
+  Reasoning-Effort** statt «tiefer Temperatur»: Die neuen Modelle steuert man laut Docs über
+  `reasoning.effort`, ob sie `temperature` noch akzeptieren, ist nicht dokumentiert (beim ersten
+  API-Test prüfen). Modell, Effort und Temperatur stehen als Konstanten an einer Stelle, nicht im Code
+  verteilt, damit der Stabilitätstest Terra und Luna (`gpt-6-luna`) mit denselben Posts vergleichen kann.
+  Den API-Aufruf in einer eigenen PHP-Funktion kapseln, damit der Anbieter austauschbar bleibt.
+  Der API-Key steht als `$openaiApiKey` in `system/config.php`.
 
 ## Projektstruktur
 
@@ -42,7 +47,9 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 9. November 2026:
 - `css/style.css`: einziges Stylesheet
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
-  `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln)
+  `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln),
+  `test_profile.php` (Testprofil «Studio Morgenlicht»), `brand_check.php` (Profiltext, Prompt füllen),
+  `prompts/` (Prompt-Vorlagen)
 
 Konventionen aus dem Boilerplate, bitte beibehalten:
 - Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit
@@ -169,6 +176,10 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 - **Teil B ist eine zweite Meinung** (im PoC deutlich weniger zuverlässig als Teil A) und wird
   visuell zurückhaltender dargestellt, mit dem Hinweis, dass sie ein Denkanstoss ist.
 - Upload: JPG oder PNG, max. 10 MB pro Bild, bis 10 Bilder (Karussell). Nur Instagram.
+- Der Browser verkleinert jedes Bild vor dem Upload auf max. 1500 px (lange Seite) und speichert es
+  als JPEG. **Das Canvas vorher weiss füllen**, sonst werden transparente PNG-Bereiche schwarz und
+  verfälschen A5 Farben. Gesendet wird als `FormData` (multipart), bewusste Ausnahme von der
+  Boilerplate-Regel «Request-Body als JSON». Die Antwort bleibt JSON.
 
 ## Design
 
@@ -202,6 +213,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 
 ## Offene Punkte
 
-- Anbieter der KI-API entscheiden (Claude oder OpenAI).
+- Beim ersten API-Aufruf prüfen, ob `gpt-6.1-terra` den Parameter `temperature` akzeptiert.
 - Prompt v3: Zweck des verbesserten Prompts klarer definieren, nur Regeln aus dem Profil übernehmen.
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

@@ -4,7 +4,7 @@ document.getElementById("logoutBtn").addEventListener("click", async (e) => {
   e.preventDefault();
 
   try {
-    const response = await fetch("api/logout.php", {
+    const response = await fetch("/api/logout.php", {
       method: "GET",
       credentials: "include",
     });
@@ -13,13 +13,13 @@ document.getElementById("logoutBtn").addEventListener("click", async (e) => {
 
     if (result.status === "success") {
       // Redirect to login page after successful logout
-      window.location.href = "login.html";
+      window.location.href = "/login.html";
     } else {
       console.error("Logout failed");
-      alert("Logout failed. Please try again.");
+      alert("Abmelden fehlgeschlagen. Bitte versuch es nochmals.");
     }
   } catch (error) {
     console.error("Logout error:", error);
-    alert("Something went wrong during logout!");
+    alert("Beim Abmelden ist etwas schiefgelaufen.");
   }
 });

@@ -8,7 +8,7 @@ document
     const password = document.getElementById("password").value.trim();
 
     try {
-      const response = await fetch("api/register.php", {
+      const response = await fetch("/api/register.php", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -18,13 +18,13 @@ document
       const result = await response.json();
 
       if (result.status === "success") {
-        alert("Registration successful! You can now log in.");
-        window.location.href = "login.html";
+        alert("Dein Konto ist erstellt. Du kannst dich jetzt anmelden.");
+        window.location.href = "/login.html";
       } else {
-        alert(result.message || "Registration failed.");
+        alert(result.message || "Registrierung fehlgeschlagen.");
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("Something went wrong!");
+      alert("Etwas ist schiefgelaufen. Bitte versuch es nochmals.");
     }
   });

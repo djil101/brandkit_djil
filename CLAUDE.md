@@ -41,7 +41,8 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 9. November 2026:
 - `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `logout.js`) plus `auth.js`
 - `css/style.css`: einziges Stylesheet
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
-  `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen)
+  `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
+  `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln)
 
 Konventionen aus dem Boilerplate, bitte beibehalten:
 - Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit

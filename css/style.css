@@ -22,6 +22,8 @@
   --color-warn-text: #94631d; /* Teilweise */
   --color-na-bg: #e9e8ef;
   --color-na-text: #6a6675; /* Nicht beurteilbar */
+  --color-bad-bg: #fbe4e9;
+  --color-bad-text: #b02a45; /* Passt nicht, Fehler (Kontrast 5,3:1) */
 
   --font-heading: "Nunito", system-ui, sans-serif;
   --font-body: "PT Sans", system-ui, sans-serif;

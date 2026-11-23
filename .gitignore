@@ -13,3 +13,5 @@ credentials.md
 uploads/
 *.log
 .idea/
+# Lokale Verbindung PhpStorm ↔ Claude Code
+.mcp.json

@@ -214,6 +214,7 @@ Visuelle Vorlage: Figma-Datei «Brand KI-Content Kit – Wireframes IM5 V1»
 --color-ok-bg: #D9F3EA;   --color-ok-text: #2A7659;      /* Passt */
 --color-warn-bg: #FFF1D6; --color-warn-text: #94631D;    /* Teilweise */
 --color-na-bg: #E9E8EF;   --color-na-text: #6A6675;      /* Nicht beurteilbar */
+--color-bad-bg: #FBE4E9;  --color-bad-text: #B02A45;     /* Passt nicht, Fehler (Kontrast 5,3:1, WCAG AA) */
 ```
 
 Schriften (Google Fonts): Nunito (Titel, Labels, Buttons), PT Sans (Fliesstext).
@@ -230,5 +231,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 
 - Geprüft am 9.11.2026: `gpt-6.1-terra` lehnt `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`, gesteuert wird nur über `reasoning.effort`.
 - Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen` mitzählen.
-- `BRAND_CHECK_DEBUG` in `api/brand-check.php` vor der Abgabe auf `false` setzen.
+- Vor der Abgabe: `BRAND_CHECK_DEBUG` in `api/brand-check.php` auf `false` setzen und die Testseite
+  löschen (`brandcheck-test.html`, `js/brandcheck-test.js`). Ersetzt durch `brand-check.html`.
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

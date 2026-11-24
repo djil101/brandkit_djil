@@ -477,3 +477,603 @@ select:focus {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Hilfsklassen ---------- */
+
+/* hidden muss immer gewinnen, auch gegen display: flex oder grid weiter unten */
+[hidden] {
+  display: none !important;
+}
+
+/* Unsichtbar, aber für Screenreader und Skripte vorhanden (z. B. das Datei-Feld) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Brand-Check (S09, S10) ---------- */
+/* Präfix bc- = Brand-Check, damit die Klassen nicht mit anderen Seiten kollidieren */
+
+.bc-state {
+  margin-bottom: var(--space-4);
+}
+
+.bc-narrow {
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bc-narrow-sm {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bc-small {
+  font-size: 14px;
+}
+
+.bc-label {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.bc-card {
+  padding: var(--space-4);
+}
+
+.bc-field {
+  margin-bottom: 24px;
+}
+
+.bc-note {
+  margin: 0;
+}
+
+/* Plattform-Anzeige «Instagram» (kein Button, nur Anzeige) */
+.bc-chip {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Upload-Feld mit gestricheltem Rahmen */
+.bc-dropzone {
+  padding: var(--space-4) var(--space-3);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-tint);
+  text-align: center;
+}
+
+.bc-dropzone.is-dragover {
+  border-color: var(--color-primary);
+}
+
+.bc-dropzone.has-error {
+  border-color: var(--color-bad-text);
+}
+
+.bc-dropzone-title {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.bc-only-mobile {
+  display: none;
+}
+
+/* Vorschau der gewählten Bilder */
+.bc-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface-tint);
+  color: var(--color-text-muted);
+}
+
+.bc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fehlerhafte Datei: rot umrandet mit «!» (S09_fehler) */
+.bc-thumb-error {
+  border: 2px solid var(--color-bad-text);
+  background: var(--color-bad-bg);
+  color: var(--color-bad-text);
+}
+
+.bc-thumb-mark {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.bc-thumb-name {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-thumb-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bc-thumb-remove:hover {
+  background: var(--color-surface-tint);
+}
+
+/* Meldungsboxen: Fehler (rot) und Info (lila) */
+.bc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: var(--space-3);
+  padding: 12px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-tint);
+}
+
+.bc-alert-error {
+  border-color: var(--color-bad-text);
+}
+
+.bc-alert-info {
+  border-color: var(--color-primary);
+}
+
+.bc-alert-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-bad-text);
+  color: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.bc-alert-info .bc-alert-icon {
+  background: var(--color-primary);
+}
+
+.bc-alert-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.bc-alert-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+/* Button-Reihen */
+.bc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px var(--space-3);
+}
+
+.bc-actions-split {
+  justify-content: space-between;
+}
+
+.bc-actions-end {
+  justify-content: flex-end;
+}
+
+/* Textlink, der wie ein Button funktioniert («Abbrechen», «Abschliessen») */
+.bc-link-btn {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bc-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* ----- Laden ----- */
+.bc-loading {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: var(--space-4);
+  text-align: center;
+}
+
+.bc-spinner {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 24px;
+  border: 5px solid var(--color-surface-tint);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: bc-spin 1s linear infinite;
+}
+
+@keyframes bc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduzierte Bewegung: Kreis bleibt stehen, der Text sagt, dass geprüft wird */
+@media (prefers-reduced-motion: reduce) {
+  .bc-spinner {
+    animation: none;
+  }
+}
+
+.bc-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.bc-skeleton span {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-surface-tint);
+}
+
+.bc-skeleton span:nth-child(2) { width: 75%; }
+.bc-skeleton span:nth-child(3) { width: 85%; }
+.bc-skeleton span:nth-child(4) { width: 55%; }
+
+/* ----- Ergebnis ----- */
+
+/* Zwei Spalten: Post-Vorschau | Ergebnis-Karten */
+.bc-result {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.bc-post {
+  padding: 20px;
+}
+
+.bc-post-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface-tint);
+}
+
+/* contain: das ganze Bild sichtbar, auch bei Hoch- oder Querformat */
+.bc-post-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bc-post-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.bc-nav-btn {
+  padding: 6px 14px;
+}
+
+/* Caption auf 4 Zeilen gekürzt */
+.bc-post-caption {
+  display: -webkit-box;
+  margin: 12px 0 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  white-space: pre-line;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.bc-summary h2 {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+}
+
+.bc-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.bc-counts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Ampel-Punkt; die Farbe kommt von der verdict-Klasse am Elternelement */
+.bc-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-na-text);
+}
+
+/* Zeilen in Teil A, Teil B und Nächste Schritte */
+.bc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-row {
+  display: flex;
+  gap: 12px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.bc-row .bc-dot {
+  margin-top: 4px;
+}
+
+.bc-row-plain {
+  display: block;
+}
+
+.bc-row-body {
+  flex: 1;
+  min-width: 0; /* lange Wörter brechen um, statt die Zeile zu sprengen */
+}
+
+.bc-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) 12px;
+}
+
+.bc-row-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.bc-row-text {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+/* Textlabel zum Urteil (Passt, Teilweise, …) */
+.bc-badge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-na-bg);
+  color: var(--color-na-text);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Farben pro Urteil: Punkt und Label */
+.verdict-gruen .bc-dot { background: var(--color-ok-text); }
+.verdict-gelb .bc-dot { background: var(--color-warn-text); }
+.verdict-rot .bc-dot { background: var(--color-bad-text); }
+.verdict-nicht_beurteilbar .bc-dot { background: var(--color-na-text); }
+
+.verdict-gruen .bc-badge { background: var(--color-ok-bg); color: var(--color-ok-text); }
+.verdict-gelb .bc-badge { background: var(--color-warn-bg); color: var(--color-warn-text); }
+.verdict-rot .bc-badge { background: var(--color-bad-bg); color: var(--color-bad-text); }
+.verdict-nicht_beurteilbar .bc-badge { background: var(--color-na-bg); color: var(--color-na-text); }
+
+/* Beleg zum Aufklappen (natives <details>, per Tastatur bedienbar) */
+.bc-beleg {
+  margin-top: var(--space-2);
+  font-size: 14px;
+}
+
+.bc-beleg summary {
+  width: fit-content;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bc-beleg-text {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) 12px;
+  border-radius: 8px;
+  background: var(--color-surface-tint);
+  overflow-wrap: anywhere;
+}
+
+.bc-profile-link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.bc-profile-link:hover {
+  text-decoration: underline;
+}
+
+/* Teil B: zurückhaltender, gestrichelter Rand */
+.bc-card-dashed {
+  border-style: dashed;
+}
+
+.bc-bullets {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.bc-bullets li + li {
+  margin-top: var(--space-1);
+}
+
+/* Verbesserter Prompt: Zeilenumbrüche aus PHP behalten */
+.bc-prompt {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface-tint);
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bc-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.bc-copy-status {
+  margin: 0;
+  color: var(--color-ok-text);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.bc-next-title {
+  margin-bottom: var(--space-2);
+  font-size: 1rem;
+}
+
+.bc-next .bc-copy-status {
+  margin-top: var(--space-2);
+}
+
+.bc-next #newCheckBtn {
+  margin-top: var(--space-2);
+}
+
+/* Tablet und Mobile: Vorschau, Teil A und Teil B untereinander */
+@media (max-width: 760px) {
+  .bc-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile (ab 390 px getestet): Buttons volle Breite */
+@media (max-width: 600px) {
+  .bc-card {
+    padding: 20px var(--space-3);
+  }
+
+  .bc-only-desktop {
+    display: none;
+  }
+
+  .bc-only-mobile {
+    display: inline;
+  }
+
+  .bc-thumb {
+    width: 80px;
+    height: 80px;
+  }
+
+  .bc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Eingabe: «Post prüfen» oben, «Abbrechen» darunter (S09_mobile) */
+  .bc-actions-split {
+    flex-direction: column-reverse;
+  }
+
+  .bc-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .bc-link-btn {
+    text-align: center;
+  }
+
+  .bc-next #newCheckBtn {
+    width: 100%;
+  }
+}

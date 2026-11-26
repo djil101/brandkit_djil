@@ -348,11 +348,11 @@ function finalize_brand_check_result(array $result, array $entries, string $capt
     ];
 }
 
-/** field_key-Werte der Kriterien, bei denen alle nötigen Profilfelder leer sind. */
-function missing_profile_fields(array $values): array
+/** Kriterien (z. B. 'A5'), bei denen alle nötigen Profilfelder leer sind: «nicht beurteilbar». */
+function unrateable_criteria(array $values): array
 {
-    $missing = [];
-    foreach (CRITERION_PROFILE_FIELDS as $fields) {
+    $criteria = [];
+    foreach (CRITERION_PROFILE_FIELDS as $criterion => $fields) {
         $allEmpty = true;
         foreach ($fields as $key) {
             if (!empty($values[$key])) {
@@ -360,8 +360,18 @@ function missing_profile_fields(array $values): array
             }
         }
         if ($allEmpty) {
-            $missing = array_merge($missing, $fields);
+            $criteria[] = $criterion;
         }
+    }
+    return $criteria;
+}
+
+/** field_key-Werte der Kriterien, bei denen alle nötigen Profilfelder leer sind. */
+function missing_profile_fields(array $values): array
+{
+    $missing = [];
+    foreach (unrateable_criteria($values) as $criterion) {
+        $missing = array_merge($missing, CRITERION_PROFILE_FIELDS[$criterion]);
     }
     return $missing;
 }

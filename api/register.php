@@ -1,5 +1,7 @@
 <?php
 // register.php
+ini_set('session.cookie_httponly', 1);
+ini_set('session.cookie_samesite', 'Lax'); // Cookie nicht bei Anfragen von fremden Seiten mitsenden
 session_start();
 header('Content-Type: application/json');
 

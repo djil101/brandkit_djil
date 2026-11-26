@@ -1,6 +1,7 @@
 <?php
 // login.php
 ini_set('session.cookie_httponly', 1);
+ini_set('session.cookie_samesite', 'Lax'); // Cookie nicht bei Anfragen von fremden Seiten mitsenden
 // ini_set('session.cookie_secure', 1); // if using HTTPS
 session_start();
 header('Content-Type: application/json');

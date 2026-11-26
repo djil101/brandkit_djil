@@ -1082,3 +1082,232 @@ select:focus {
     width: 100%;
   }
 }
+
+/* ---------- Onboarding (S04) ---------- */
+/* Präfix ob- = Onboarding. Karte, Meldungen und Buttons kommen aus den bc-Klassen weiter oben. */
+
+/* Fortschritt 1 Schnellstart · 2 Vertiefung · 3 Fertig */
+.ob-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ob-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Verbindungslinie vor jedem Schritt ausser dem ersten */
+.ob-steps li + li::before {
+  content: "";
+  width: 64px;
+  height: 2px;
+  background: var(--color-border);
+}
+
+.ob-step-nr {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface-tint);
+}
+
+.ob-steps .is-current {
+  color: var(--color-text);
+}
+
+.ob-steps .is-current .ob-step-nr {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.ob-title {
+  margin-bottom: var(--space-2);
+  font-weight: 900;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+/* Formular: 24 px zwischen den Feldern wie im Figma-Frame */
+.ob-form .form-field,
+.ob-fieldset {
+  margin-bottom: 24px;
+}
+
+.ob-form label,
+.ob-fieldset legend {
+  font-size: 14px;
+}
+
+.ob-form input[type="text"] {
+  min-height: 48px;
+  padding: 12px var(--space-3);
+}
+
+/* Markenname und Branche nebeneinander */
+.ob-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+
+.ob-fieldset {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ob-fieldset legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.ob-hint {
+  margin-bottom: var(--space-2);
+}
+
+/* Fehler unter einem Feld */
+.ob-field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-bad-text);
+  font-size: 14px;
+}
+
+.ob-form input[aria-invalid="true"] {
+  border-color: var(--color-bad-text);
+}
+
+/* Chips: Ansprache (Radio-Buttons) und Werte */
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-choice {
+  margin: 0;
+  cursor: pointer;
+}
+
+.ob-choice span,
+.ob-value-chip,
+.ob-chip-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 6px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* Gewählte Ansprache und eingetragene Werte: lila gefüllt */
+.ob-choice input:checked + span,
+.ob-value-chip {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+/* Das Radio-Feld ist unsichtbar, deshalb bekommt der Chip den Fokusrahmen */
+.ob-choice input:focus-visible + span {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ob-choice input[aria-invalid="true"] + span {
+  border-color: var(--color-bad-text);
+}
+
+.ob-value-chip {
+  padding-right: 6px;
+}
+
+.ob-value-remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-surface);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ob-value-remove:hover {
+  background: var(--color-primary-dark);
+}
+
+.ob-chip-add {
+  cursor: pointer;
+}
+
+.ob-chip-add:hover {
+  background: var(--color-surface-tint);
+}
+
+.ob-value-input input {
+  width: 200px;
+  min-height: 36px;
+  padding: 6px var(--space-3);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/* Logo: Platzhalter, bis der Upload gebaut ist */
+.ob-logo-later {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* «Gespeichert» links neben «Zum Dashboard» */
+.ob-actions-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px var(--space-3);
+}
+
+@media (max-width: 600px) {
+  .ob-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Kürzere Verbindungslinien, damit der Fortschritt auf eine Zeile passt */
+  .ob-steps li + li::before {
+    width: 16px;
+  }
+
+  .ob-actions-right {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+}

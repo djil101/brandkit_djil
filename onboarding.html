@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Schnellstart · brandkit</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header" data-variant="app"></header>
+
+    <!-- Onboarding Schnellstart (S04), Gestaltung nach Figma-Frame «S04 Onboarding Schnellstart».
+         onboarding.js füllt das Formular aus dem gespeicherten Profil (Entwurf weiterführen)
+         und speichert jedes Feld automatisch, sobald man es verlässt. -->
+    <main class="container">
+      <div class="bc-narrow">
+        <ol class="ob-steps" aria-label="Fortschritt">
+          <li class="is-current" aria-current="step"><span class="ob-step-nr">1</span>Schnellstart</li>
+          <li><span class="ob-step-nr">2</span>Vertiefung</li>
+          <li><span class="ob-step-nr">3</span>Fertig</li>
+        </ol>
+
+        <h1 class="ob-title">Schnellstart: das Wichtigste zu deiner Marke</h1>
+        <p class="text-muted">
+          Pflichtfelder sind mit * markiert. Dein Entwurf wird automatisch gespeichert, du kannst jederzeit
+          später weitermachen.
+        </p>
+
+        <!-- inert: bis das Profil geladen ist, kann man nichts eingeben (sonst würde das Laden Eingaben überschreiben) -->
+        <form id="profileForm" class="card bc-card ob-form" novalidate inert>
+          <div id="formError" class="bc-alert bc-alert-error" role="alert" hidden>
+            <span class="bc-alert-icon" aria-hidden="true">!</span>
+            <div>
+              <p id="formErrorTitle" class="bc-alert-title"></p>
+              <p id="formErrorText" class="bc-alert-text"></p>
+            </div>
+          </div>
+
+          <div class="ob-row">
+            <div class="form-field">
+              <label for="markenname">Markenname <span aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span></label>
+              <input type="text" id="markenname" maxlength="300" placeholder="z. B. Djil" autocomplete="organization"
+                aria-required="true" aria-describedby="markenname-error" />
+              <p id="markenname-error" class="ob-field-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="branche">Branche <span aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span></label>
+              <input type="text" id="branche" maxlength="300" placeholder="z. B. Fotografie"
+                aria-required="true" aria-describedby="branche-error" />
+              <p id="branche-error" class="ob-field-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="angebot">Dein Angebot in einem Satz <span aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span></label>
+            <input type="text" id="angebot" maxlength="300" placeholder="Was bietest du an und für wen?"
+              aria-required="true" aria-describedby="angebot-error" />
+            <p id="angebot-error" class="ob-field-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="zielgruppe">Zielgruppe</label>
+            <input type="text" id="zielgruppe" maxlength="300" placeholder="Wen möchtest du mit deinen Posts erreichen?" />
+          </div>
+
+          <div class="form-field">
+            <label for="region">Region</label>
+            <input type="text" id="region" maxlength="300" placeholder="z. B. Chur und Umgebung" />
+          </div>
+
+          <!-- Ansprache: echte Radio-Buttons (Tastatur mit Pfeiltasten), nur als Chips gestaltet -->
+          <fieldset class="ob-fieldset" aria-describedby="ansprache-hint ansprache-error">
+            <legend>Ansprache <span aria-hidden="true">*</span><span class="visually-hidden">(Pflichtfeld)</span></legend>
+            <p id="ansprache-hint" class="text-muted bc-small ob-hint">Wie sprichst du deine Kund:innen an?</p>
+            <div class="ob-chips">
+              <label class="ob-choice"><input type="radio" name="ansprache" value="Du" class="visually-hidden" /><span>Du</span></label>
+              <label class="ob-choice"><input type="radio" name="ansprache" value="Sie" class="visually-hidden" /><span>Sie</span></label>
+            </div>
+            <p id="ansprache-error" class="ob-field-error" hidden></p>
+          </fieldset>
+
+          <!-- Werte: bis 3 Chips. «+ Wert hinzufügen» öffnet ein kleines Eingabefeld. -->
+          <fieldset class="ob-fieldset" aria-describedby="wert-hint">
+            <legend>Drei Werte</legend>
+            <p id="wert-hint" class="text-muted bc-small ob-hint">Wofür steht deine Marke? Bis zu 3 Wörter.</p>
+            <div class="ob-chips">
+              <ul id="wertList" class="ob-chips ob-value-list" aria-label="Deine Werte"></ul>
+              <button type="button" id="addWertBtn" class="ob-chip-add">+ Wert hinzufügen</button>
+              <span id="wertInputWrap" class="ob-value-input" hidden>
+                <label for="wertInput" class="visually-hidden">Neuer Wert</label>
+                <input type="text" id="wertInput" maxlength="60" placeholder="z. B. herzlich" />
+              </span>
+            </div>
+          </fieldset>
+
+          <!-- Logo: kommt später (eigener Schritt), deshalb nur ein Hinweis ohne Eingabefeld -->
+          <div class="form-field ob-logo">
+            <p class="bc-label">Logo (optional)</p>
+            <p class="text-muted bc-small ob-hint">Kein Logo? Kein Problem, du kannst es später ergänzen.</p>
+            <div class="bc-dropzone">
+              <p class="text-muted ob-logo-later">Logo-Upload folgt später</p>
+            </div>
+          </div>
+        </form>
+
+        <div class="bc-actions bc-actions-split">
+          <!-- S05 folgt mit dem nächsten Plan. Bis dahin führt der Button auf eine Seite, die es noch nicht gibt. -->
+          <button type="button" id="deepenBtn" class="bc-link-btn">Marke vertiefen</button>
+          <div class="ob-actions-right">
+            <p id="saveStatus" class="bc-copy-status" aria-live="polite"></p>
+            <button type="submit" id="finishBtn" form="profileForm" class="btn btn-primary">Zum Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/header.js"></script>
+    <script src="/js/onboarding.js"></script>
+    <script src="/js/logout.js"></script>
+  </body>
+</html>

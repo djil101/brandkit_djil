@@ -12,8 +12,7 @@
     <!-- Brand-Check (S09 und S10): eine Seite mit vier Zuständen, ohne Seitenwechsel,
          weil das Ergebnis nicht gespeichert wird. brand-check.js zeigt immer nur eine
          der vier <section> an (Eingabe, Laden, Ergebnis, Fehler).
-         SCHRITT 2: Noch ohne JavaScript sind alle vier sichtbar und mit Beispielinhalt
-         gefüllt, damit man die Gestaltung prüfen kann. Die Beispiele werden in Schritt 5 entfernt. -->
+         Alle Listen sind leer, brand-check.js füllt sie mit den Daten aus der API. -->
     <main class="container">
 
       <!-- ========== 1. Eingabe (S09) ========== -->
@@ -23,13 +22,11 @@
 
         <form id="checkForm" class="card bc-card" novalidate>
           <!-- Fehlermeldung oben in der Karte (S09_fehler) -->
-          <div id="inputError" class="bc-alert bc-alert-error" role="alert">
+          <div id="inputError" class="bc-alert bc-alert-error" role="alert" hidden>
             <span class="bc-alert-icon" aria-hidden="true">!</span>
             <div>
-              <p id="inputErrorTitle" class="bc-alert-title">Eine Datei konnte nicht hochgeladen werden</p>
-              <p id="inputErrorText" class="bc-alert-text">
-                bild_03.heic: Dieses Format wird nicht unterstützt. Lade JPG oder PNG bis 10 MB hoch.
-              </p>
+              <p id="inputErrorTitle" class="bc-alert-title"></p>
+              <p id="inputErrorText" class="bc-alert-text"></p>
             </div>
           </div>
 
@@ -42,7 +39,7 @@
 
           <div class="bc-field">
             <p class="bc-label">Bilder</p>
-            <div id="dropzone" class="bc-dropzone has-error">
+            <div id="dropzone" class="bc-dropzone">
               <p class="bc-dropzone-title">
                 <span class="bc-only-desktop">Bild oder Karussell hierher ziehen</span>
                 <span class="bc-only-mobile">Bilder auswählen</span>
@@ -55,18 +52,7 @@
               <input type="file" id="fileInput" class="visually-hidden" accept="image/jpeg,image/png" multiple tabindex="-1" aria-hidden="true" />
             </div>
 
-            <ul id="previewList" class="bc-previews" aria-label="Ausgewählte Bilder">
-              <!-- Beispielinhalt (Schritt 2) -->
-              <li class="bc-thumb">
-                <span class="bc-thumb-name">Bild 1</span>
-                <button type="button" class="bc-thumb-remove" aria-label="Bild 1 entfernen">×</button>
-              </li>
-              <li class="bc-thumb bc-thumb-error">
-                <span class="bc-thumb-mark" aria-hidden="true">!</span>
-                <span class="bc-thumb-name">bild_03.heic</span>
-                <button type="button" class="bc-thumb-remove" aria-label="bild_03.heic entfernen">×</button>
-              </li>
-            </ul>
+            <ul id="previewList" class="bc-previews" aria-label="Ausgewählte Bilder"></ul>
           </div>
 
           <div class="form-field">
@@ -87,7 +73,7 @@
       </section>
 
       <!-- ========== 2. Laden (S10_laedt) ========== -->
-      <section id="stateLaden" class="bc-state bc-loading">
+      <section id="stateLaden" class="bc-state bc-loading" hidden>
         <div class="bc-spinner" aria-hidden="true"></div>
         <h1 tabindex="-1" class="bc-loading-title">Dein Post wird geprüft …</h1>
         <p class="text-muted">Das dauert meist 10 bis 30 Sekunden.</p>
@@ -97,73 +83,40 @@
       </section>
 
       <!-- ========== 3. Ergebnis (S10_ergebnis) ========== -->
-      <section id="stateErgebnis" class="bc-state">
+      <section id="stateErgebnis" class="bc-state" hidden>
         <h1 tabindex="-1">Prüfergebnis</h1>
-        <p id="resultMeta" class="text-muted bc-small">Instagram · Karussell · 3 Bilder</p>
+        <p id="resultMeta" class="text-muted bc-small"></p>
 
         <div class="bc-result">
-          <!-- Links: Post-Vorschau direkt aus dem Browser -->
+          <!-- Links: Post-Vorschau direkt aus dem Browser (Object-URLs, nichts wird gespeichert) -->
           <aside class="card bc-post" aria-label="Dein Post">
             <div class="bc-post-image">
               <img id="postImage" src="" alt="" hidden />
             </div>
-            <div id="postNav" class="bc-post-nav">
+            <div id="postNav" class="bc-post-nav" hidden>
               <button type="button" id="prevBtn" class="btn btn-light bc-nav-btn" aria-label="Vorheriges Bild">←</button>
-              <span id="postCounter" class="bc-small" aria-live="polite">Bild 1 von 3</span>
+              <span id="postCounter" class="bc-small" aria-live="polite"></span>
               <button type="button" id="nextBtn" class="btn btn-light bc-nav-btn" aria-label="Nächstes Bild">→</button>
             </div>
-            <p id="postCaption" class="bc-post-caption">Gestern durften wir eine wunderbare Familie begleiten … perfekte Familienfotos für dein Zuhause. #familienfotografie</p>
+            <p id="postCaption" class="bc-post-caption"></p>
           </aside>
 
           <!-- Rechts: Karten mit dem Ergebnis -->
           <div class="bc-result-main">
             <section class="card bc-summary" aria-labelledby="summaryTitle">
-              <h2 id="summaryTitle">Passt grösstenteils zu deiner Marke</h2>
+              <h2 id="summaryTitle"></h2>
               <ul class="bc-counts">
-                <li class="verdict-gruen"><span class="bc-dot" aria-hidden="true"></span><span id="countGruen">3</span> passt</li>
-                <li class="verdict-gelb"><span class="bc-dot" aria-hidden="true"></span><span id="countGelb">1</span> teilweise</li>
-                <li class="verdict-rot"><span class="bc-dot" aria-hidden="true"></span><span id="countRot">1</span> passt nicht</li>
-                <li class="verdict-nicht_beurteilbar"><span class="bc-dot" aria-hidden="true"></span><span id="countNa">1</span> nicht beurteilbar</li>
+                <li class="verdict-gruen"><span class="bc-dot" aria-hidden="true"></span><span id="countGruen">0</span> passt</li>
+                <li class="verdict-gelb"><span class="bc-dot" aria-hidden="true"></span><span id="countGelb">0</span> teilweise</li>
+                <li class="verdict-rot"><span class="bc-dot" aria-hidden="true"></span><span id="countRot">0</span> passt nicht</li>
+                <li class="verdict-nicht_beurteilbar"><span class="bc-dot" aria-hidden="true"></span><span id="countNa">0</span> nicht beurteilbar</li>
               </ul>
             </section>
 
             <section class="card" aria-labelledby="teilATitle">
               <h2 id="teilATitle">Teil A · Marken-Ampel</h2>
               <p class="text-muted bc-small">Passt der Post zu deinem Markenprofil?</p>
-              <ul id="markeList" class="bc-rows">
-                <!-- Beispielinhalt (Schritt 2) -->
-                <li class="bc-row verdict-gruen">
-                  <span class="bc-dot" aria-hidden="true"></span>
-                  <div class="bc-row-body">
-                    <div class="bc-row-head"><h3 class="bc-row-title">A1 Ansprache &amp; Hausregeln</h3><span class="bc-badge">Passt</span></div>
-                    <p class="bc-row-text">Du-Form durchgehend, Emojis sparsam, gendern mit Doppelpunkt eingehalten.</p>
-                    <details class="bc-beleg"><summary>Beleg anzeigen</summary><p class="bc-beleg-text">«Gestern durften wir dich begleiten»</p></details>
-                  </div>
-                </li>
-                <li class="bc-row verdict-gelb">
-                  <span class="bc-dot" aria-hidden="true"></span>
-                  <div class="bc-row-body">
-                    <div class="bc-row-head"><h3 class="bc-row-title">A3 Wortwahl</h3><span class="bc-badge">Teilweise</span></div>
-                    <p class="bc-row-text">«perfekte Familienfotos» widerspricht deiner Liste der Wörter, die du vermeidest.</p>
-                    <details class="bc-beleg"><summary>Beleg anzeigen</summary><p class="bc-beleg-text">«perfekte Familienfotos»</p></details>
-                  </div>
-                </li>
-                <li class="bc-row verdict-rot">
-                  <span class="bc-dot" aria-hidden="true"></span>
-                  <div class="bc-row-body">
-                    <div class="bc-row-head"><h3 class="bc-row-title">A5 Farben</h3><span class="bc-badge">Passt nicht</span></div>
-                    <p class="bc-row-text">Das Bild ist kühl blau, deine Palette ist warm.</p>
-                  </div>
-                </li>
-                <li class="bc-row verdict-nicht_beurteilbar">
-                  <span class="bc-dot" aria-hidden="true"></span>
-                  <div class="bc-row-body">
-                    <div class="bc-row-head"><h3 class="bc-row-title">A6 Bildsprache</h3><span class="bc-badge">Nicht beurteilbar</span></div>
-                    <p class="bc-row-text">Im Markenprofil fehlt die Bildsprache, darum kann die KI dieses Kriterium nicht prüfen.</p>
-                    <a class="bc-profile-link" href="/markenprofil.html">Angabe im Profil ergänzen →</a>
-                  </div>
-                </li>
-              </ul>
+              <ul id="markeList" class="bc-rows"></ul>
             </section>
 
             <section class="card bc-card-dashed" aria-labelledby="teilBTitle">
@@ -176,41 +129,26 @@
                 </div>
               </div>
               <!-- Bewusst ohne Urteil und ohne Farben (B2 war im Stabilitätstest nur 5/10 stabil) -->
-              <ul id="qualitaetList" class="bc-rows">
-                <!-- Beispielinhalt (Schritt 2) -->
-                <li class="bc-row bc-row-plain">
-                  <h3 class="bc-row-title">Relevanz für deine Zielgruppe</h3>
-                  <p class="bc-row-text">Der Nutzen für Familien wird erst am Schluss klar.</p>
-                </li>
-              </ul>
+              <ul id="qualitaetList" class="bc-rows"></ul>
             </section>
 
             <section id="hinweiseCard" class="card" aria-labelledby="hinweiseTitle">
               <h2 id="hinweiseTitle">Nächste Schritte</h2>
               <p class="text-muted bc-small">Das kannst du konkret verbessern.</p>
-              <ul id="hinweiseList" class="bc-rows">
-                <!-- Beispielinhalt (Schritt 2) -->
-                <li class="bc-row bc-row-plain">
-                  <h3 class="bc-row-title">A3 Wortwahl</h3>
-                  <p class="bc-row-text">Ersetze «perfekt» durch eines deiner Lieblingswörter, z. B. «echt».</p>
-                </li>
-              </ul>
+              <ul id="hinweiseList" class="bc-rows"></ul>
             </section>
 
             <section id="beobachtungenCard" class="card" aria-labelledby="beobachtungenTitle">
               <h2 id="beobachtungenTitle">Weitere Beobachtungen</h2>
-              <ul id="beobachtungenList" class="bc-bullets">
-                <!-- Beispielinhalt (Schritt 2) -->
-                <li>Ein Call-to-Action fehlt: Wie kann man ein Shooting buchen?</li>
-              </ul>
+              <ul id="beobachtungenList" class="bc-bullets"></ul>
             </section>
 
             <section id="promptCard" class="card" aria-labelledby="promptTitle">
               <h2 id="promptTitle">Verbesserter Prompt für deine KI</h2>
-              <div id="promptText" class="bc-prompt">Überarbeite die Caption: Ersetze «perfekt» durch eine Formulierung aus meiner Wortwahl …</div>
+              <div id="promptText" class="bc-prompt"></div>
               <div class="bc-copy-row">
                 <button type="button" id="copyPromptBtn" class="btn btn-secondary">Prompt kopieren</button>
-                <p id="copyPromptStatus" class="bc-copy-status" aria-live="polite">Kopiert</p>
+                <p id="copyPromptStatus" class="bc-copy-status" aria-live="polite"></p>
               </div>
             </section>
 
@@ -222,7 +160,7 @@
                 <a href="/markenprofil.html" class="btn btn-secondary">Profil erweitern</a>
                 <a href="/dashboard.html" class="bc-link-btn">Abschliessen</a>
               </div>
-              <p id="improveStatus" class="bc-copy-status" aria-live="polite">Kopiert, füge ihn in ChatGPT, Claude oder Gemini ein.</p>
+              <p id="improveStatus" class="bc-copy-status" aria-live="polite"></p>
               <button type="button" id="newCheckBtn" class="bc-link-btn">Neuen Post prüfen</button>
             </section>
           </div>
@@ -230,13 +168,13 @@
       </section>
 
       <!-- ========== 4. Fehler (S10_ki_fehler) ========== -->
-      <section id="stateFehler" class="bc-state bc-narrow-sm">
+      <section id="stateFehler" class="bc-state bc-narrow-sm" hidden>
         <h1 tabindex="-1">Prüfung nicht möglich</h1>
         <div class="bc-alert bc-alert-error">
           <span class="bc-alert-icon" aria-hidden="true">!</span>
           <div>
             <!-- Meldung aus der API (data.message) -->
-            <p id="errorMessage" class="bc-alert-title">Die KI ist gerade nicht erreichbar. Bitte versuch es später nochmals.</p>
+            <p id="errorMessage" class="bc-alert-title"></p>
             <p class="bc-alert-text">Dein Post wurde noch nicht geprüft.</p>
           </div>
         </div>
@@ -290,5 +228,7 @@
     <script src="/js/auth.js"></script>
     <script src="/js/header.js"></script>
     <script src="/js/logout.js"></script>
+    <script src="/js/bild-verkleinern.js"></script>
+    <script src="/js/brand-check.js"></script>
   </body>
 </html>

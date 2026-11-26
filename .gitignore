@@ -15,3 +15,6 @@ uploads/
 .idea/
 # Lokale Verbindung PhpStorm ↔ Claude Code
 .mcp.json
+
+# Persönliche Claude-Code-Freigaben
+.claude/settings.local.json

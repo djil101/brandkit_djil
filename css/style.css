@@ -1015,6 +1015,11 @@ select:focus {
   font-size: 14px;
 }
 
+/* Kopieren hat nicht geklappt: rot statt grün */
+.bc-copy-status.is-error {
+  color: var(--color-bad-text);
+}
+
 .bc-next-title {
   margin-bottom: var(--space-2);
   font-size: 1rem;

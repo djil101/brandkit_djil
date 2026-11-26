@@ -38,17 +38,21 @@ Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projek
 
 ## Projektstruktur
 
-Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 9. November 2026:
+Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 26. November 2026:
 
-- `index.html`, `login.html`, `register.html`, `protected.html`: Seiten im Root
-  (noch Boilerplate, englische Texte, `lang="en"`, wird auf `de-CH` umgestellt)
-- `api/`: JSON-Endpunkte `register.php`, `login.php`, `logout.php`, `protected.php`
-- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `logout.js`) plus `auth.js`
+- Seiten im Root (`lang="de-CH"`): `index.html` (S01), `login.html`, `register.html`, `dashboard.html` (S06,
+  früher `protected.html`), `onboarding.html` (S04), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
+- `.htaccess` im Root: `Cache-Control: no-cache` für HTML, JS und CSS (nach dem SFTP-Upload keine alten Skripte)
+- `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04 oder Dashboard), `logout.php`,
+  `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05/S07), `brand-check.php`
+- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `onboarding.js`, `brand-check.js`,
+  `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`
 - `css/style.css`: einziges Stylesheet
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
   `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln),
-  `test_profile.php` (Testprofil «Studio Morgenlicht»), `brand_check.php` (Profiltext, Prompt füllen,
+  `profile.php` (Profil lesen, prüfen, speichern: Listen pro Feld löschen und neu einfügen in einer Transaktion),
+  `test_profile.php` (Testprofil «Studio Morgenlicht», wird nicht mehr benutzt), `brand_check.php` (Profiltext, Prompt füllen,
   Antwort prüfen und vervollständigen), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
   `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`)
 
@@ -58,7 +62,8 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
 - Request-Body als JSON (`json_decode(file_get_contents("php://input"), true)`),
   Antwort als JSON mit `status` (`success` oder `error`) und bei Fehlern `message`.
 - Session-Keys: `$_SESSION['user_id']` und `$_SESSION['email']`. Nach dem Login
-  `session_regenerate_id(true)`, Session-Cookie `httponly`. Passwörter mit `password_hash` / `password_verify`.
+  `session_regenerate_id(true)`. Jeder Endpunkt setzt vor `session_start()` die Session-Cookies
+  `httponly` und `samesite = Lax` (`ini_set`). Passwörter mit `password_hash` / `password_verify`.
 - Geschützte Seiten laden zuerst `js/auth.js`. Das Promise `authReady` ruft `/api/protected.php` auf,
   leitet bei 401 auf `/login.html` um und liefert sonst `user_id` und `email`.
 - Pfade im Frontend sind absolut ab Root (`/api/...`), die Website läuft im Root der Subdomain.
@@ -128,7 +133,7 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 | `zielgruppe` | nein | einzeln | Freitext | S04 | B2 |
 | `region` | nein | einzeln | Freitext | S04 | Kontext |
 | `wert` | nein | Liste, max. 3 | eigene Wörter | S04 | A4 |
-| `satz_duell` | nein | Liste, 5 | gewählter Satz, `position` = Duell 1–5 | S05 | A2 |
+| `satz_duell` | nein | Liste, 6 | gewählte Sprachfarbe `rot`, `blau`, `gruen`, `gelb`, `position` = Duell 1–6 | S05 | A2 |
 | `tonalitaet` | nein | Liste | `locker`, `herzlich`, `fachlich`, `frech`, `ruhig` | S05 | A2 |
 | `regel_emojis` | nein | einzeln | `keine`, `wenige`, `viele` | S05 | A1 |
 | `regel_mundart` | nein | einzeln | `ja`, `nein` | S05 | A1 |
@@ -142,6 +147,15 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 
 - Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (S04, SVG oder PNG, max. 5 MB).
 - Beispielbilder (Wireframe S05) werden im IM5 **nicht** umgesetzt.
+- Satz-Duelle nach den Sprachfarben von Hans-Peter Förster (Rot emotional, Blau faktenorientiert,
+  Grün konservativ, Gelb intuitiv): 6 Duelle, jede Farbe einmal gegen jede andere, beide Sätze sagen
+  inhaltlich dasselbe. Die Sätze stehen in `SATZ_DUELLE` (`system/profile_fields.php`) in Du- und Sie-Fassung,
+  gespeichert wird nur die gewählte Farbe. Angezeigt und im verbesserten Prompt verwendet wird der Satz
+  in der aktuellen Ansprache.
+- Sprachfarbe = häufigste Farbe der Duelle, bei Gleichstand alle gleich häufigen (`sprachfarbe_text()` in
+  `brand_check.php`). Im Profiltext für den Prompt: «Sprachfarbe nach Förster: Rot (emotional), mit Gelb (intuitiv)».
+- `onboarding_status` geht nur vorwärts: `schnellstart` → `vertiefung` (S04 abgeschlossen) → `abgeschlossen`
+  (S05 abgeschlossen oder übersprungen). `profile-save.php` mit `abschliessen: "schnellstart"` bzw. `"vertiefung"`.
 - «Nicht beurteilbar», wenn leer: A2 ohne `tonalitaet` und `satz_duell`, A3 ohne `lieblingswort`
   und `nogo_wort`, A4 ohne `wert`, A5 ohne `farbe`, A6 ohne `bildsprache`. A1 ist dank `ansprache`
   immer beurteilbar.
@@ -190,6 +204,8 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
   nicht_beurteilbar = «Nicht beurteilbar» mit Link zur fehlenden Profilangabe.
 - **Teil B ist eine zweite Meinung** (im PoC deutlich weniger zuverlässig als Teil A) und wird
   visuell zurückhaltender dargestellt, mit dem Hinweis, dass sie ein Denkanstoss ist.
+- Der Brand-Check läuft nur mit `check_bereit` (Schnellstart abgeschlossen, Pflichtfelder komplett), sonst
+  HTTP 409 und Karte mit Link zu S04. Kein Rückfall aufs Testprofil.
 - Upload: JPG oder PNG, max. 10 MB pro Bild, bis 10 Bilder (Karussell). Nur Instagram.
 - Der Browser verkleinert jedes Bild vor dem Upload auf max. 1500 px (lange Seite) und speichert es
   als JPEG. **Das Canvas vorher weiss füllen**, sonst werden transparente PNG-Bereiche schwarz und
@@ -233,4 +249,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 - Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen` mitzählen.
 - Vor der Abgabe: `BRAND_CHECK_DEBUG` in `api/brand-check.php` auf `false` setzen und die Testseite
   löschen (`brandcheck-test.html`, `js/brandcheck-test.js`). Ersetzt durch `brand-check.html`.
+  Ebenfalls löschen: `system/test_profile.php` (der Brand-Check nutzt nur noch das eigene Profil aus der Datenbank).
+- Auf dem Server prüfen, dass die alte `protected.html` gelöscht ist (lokal schon zu `dashboard.html` umbenannt).
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

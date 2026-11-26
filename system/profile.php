@@ -62,6 +62,8 @@ function profile_entries(PDO $pdo, int $profileId): array
  *   nicht_beurteilbar       Kriterien, die der Brand-Check mangels Angaben nicht prüfen kann
  *   fehlende_profilangaben  die dafür fehlenden field_keys
  *   check_bereit            true = der Brand-Check darf laufen
+ *   satz_duelle             die 6 Duelle mit Sätzen in der Ansprache des Profils (für S05)
+ *   sprachfarbe             z. B. «Rot (emotional), mit Gelb (intuitiv)», '' ohne Duelle
  */
 function profile_summary(array $profile, array $entries): array
 {
@@ -72,7 +74,7 @@ function profile_summary(array $profile, array $entries): array
             continue;
         }
         if ($key === 'satz_duell') {
-            // position = Nummer des Duells. json_encode macht daraus ein Objekt, weil die Liste bei 1 beginnt.
+            // position = Nummer des Duells, Wert = Farbe. json_encode macht daraus ein Objekt, weil die Liste bei 1 beginnt.
             $felder[$key][(int) $entry['position']] = $entry['value'];
         } elseif (PROFILE_FIELDS[$key]['list']) {
             $felder[$key][] = $entry['value']; // Reihenfolge stimmt dank ORDER BY position
@@ -96,6 +98,9 @@ function profile_summary(array $profile, array $entries): array
         'nicht_beurteilbar'      => unrateable_criteria($values),
         'fehlende_profilangaben' => missing_profile_fields($values),
         'check_bereit'           => $profile['onboarding_status'] !== 'schnellstart' && $missingRequired === [],
+        // S05: Duelle in der Ansprache des Profils und die daraus berechnete Sprachfarbe ('' = noch keine)
+        'satz_duelle'            => satz_duelle_for($values['ansprache'][0] ?? 'Du'),
+        'sprachfarbe'            => sprachfarbe_text($values['satz_duell'] ?? []),
     ];
 }
 
@@ -186,7 +191,10 @@ function clean_list(array $field, mixed $raw): array
     return $values;
 }
 
-/** Satz-Duelle: Objekt {"1": "…", "2": "…"}. Schlüssel = Nummer des Duells (1 bis 5) = position. */
+/**
+ * Satz-Duelle: Objekt {"1": "rot", "4": "gelb"}. Schlüssel = Nummer des Duells (1 bis 6) = position,
+ * Wert = gewählte Sprachfarbe. Die Farbe muss eine der beiden Farben dieses Duells sein.
+ */
 function clean_duels(array $field, mixed $raw): array
 {
     if (!is_array($raw)) {
@@ -195,16 +203,39 @@ function clean_duels(array $field, mixed $raw): array
     $values = [];
     foreach ($raw as $nr => $item) {
         // JSON-Schlüssel "1" wird in PHP automatisch zur Zahl 1
-        if (!is_int($nr) || $nr < 1 || $nr > $field['max']) {
-            throw new InvalidArgumentException("Satz-Duelle: Die Nummer muss zwischen 1 und {$field['max']} liegen.");
+        if (!is_int($nr) || !isset(SATZ_DUELLE[$nr])) {
+            throw new InvalidArgumentException('Satz-Duelle: Die Nummer muss zwischen 1 und ' . count(SATZ_DUELLE) . ' liegen.');
         }
-        $value = clean_profile_value($field, $item);
-        if ($value !== '') {
-            $values[$nr] = $value;
+        $color = clean_profile_value($field, $item); // prüft auch: rot, blau, gruen oder gelb
+        if ($color === '') {
+            continue; // Duell nicht beantwortet
         }
+        if (!isset(SATZ_DUELLE[$nr][$color])) {
+            throw new InvalidArgumentException("Satz-Duell {$nr}: «{$color}» gehört nicht zu diesem Duell.");
+        }
+        $values[$nr] = $color;
     }
     ksort($values);
     return $values;
+}
+
+/**
+ * Die Duelle für den Browser, Sätze in der Ansprache des Profils:
+ *   [{ "nr": 1, "optionen": [{ "farbe": "rot", "satz": "…" }, { "farbe": "blau", "satz": "…" }] }, …]
+ * Ohne Ansprache (Entwurf) in der Du-Form.
+ */
+function satz_duelle_for(string $ansprache): array
+{
+    $form = $ansprache === 'Sie' ? 'sie' : 'du';
+    $duels = [];
+    foreach (SATZ_DUELLE as $nr => $options) {
+        $list = [];
+        foreach ($options as $color => $sentences) {
+            $list[] = ['farbe' => $color, 'satz' => $sentences[$form]];
+        }
+        $duels[] = ['nr' => $nr, 'optionen' => $list];
+    }
+    return $duels;
 }
 
 // ---------- Speichern ----------

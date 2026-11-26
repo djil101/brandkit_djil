@@ -15,8 +15,19 @@
          Alle Listen sind leer, brand-check.js füllt sie mit den Daten aus der API. -->
     <main class="container">
 
+      <!-- ========== 0. Profil fehlt oder Schnellstart nicht abgeschlossen ==========
+           Texte setzt brand-check.js je nach Fall («Lege zuerst …» / «Schliesse zuerst …»). -->
+      <section id="stateProfil" class="bc-state bc-narrow-sm" hidden>
+        <h1 tabindex="-1">Post prüfen</h1>
+        <div class="card bc-card">
+          <h2 id="profilTitle"></h2>
+          <p id="profilText" class="text-muted"></p>
+          <a id="profilLink" href="/onboarding.html" class="btn btn-primary"></a>
+        </div>
+      </section>
+
       <!-- ========== 1. Eingabe (S09) ========== -->
-      <section id="stateEingabe" class="bc-state bc-narrow">
+      <section id="stateEingabe" class="bc-state bc-narrow" hidden>
         <h1 tabindex="-1">Post prüfen</h1>
         <p class="text-muted">Lade deinen Post hoch. Die KI vergleicht ihn mit deinem Markenprofil.</p>
 
@@ -27,6 +38,15 @@
             <div>
               <p id="inputErrorTitle" class="bc-alert-title"></p>
               <p id="inputErrorText" class="bc-alert-text"></p>
+            </div>
+          </div>
+
+          <!-- Profil unvollständig: Kriterien, die «nicht beurteilbar» werden (Namen setzt brand-check.js) -->
+          <div id="profilHinweis" class="bc-alert bc-alert-info" hidden>
+            <span class="bc-alert-icon" aria-hidden="true">i</span>
+            <div>
+              <p class="bc-alert-title">Dein Profil ist unvollständig, darum wird der Check ungenauer</p>
+              <p id="profilHinweisText" class="bc-alert-text"></p>
             </div>
           </div>
 

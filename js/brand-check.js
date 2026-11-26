@@ -11,6 +11,7 @@ const HINT_ALLOWED = "Lade JPG oder PNG bis 10 MB hoch.";
 // ---------- Zustände ----------
 
 const states = {
+  profil: document.getElementById("stateProfil"),
   eingabe: document.getElementById("stateEingabe"),
   laden: document.getElementById("stateLaden"),
   ergebnis: document.getElementById("stateErgebnis"),
@@ -251,6 +252,9 @@ async function runCheck() {
       if (data.debug) console.log("Brand-Check debug:", data.debug);
       renderResult(data.result);
       showState("ergebnis");
+    } else if (response.status === 409) {
+      // Profil fehlt oder Schnellstart nicht abgeschlossen (z. B. in einem anderen Tab geändert)
+      await checkProfile();
     } else if (response.status === 400 || response.status === 413) {
       // Eingabe ungültig (Flow-Regel): zurück zur Eingabe, Meldung oben in der Karte
       showState("eingabe");
@@ -492,8 +496,75 @@ improveBtn.addEventListener("click", () =>
 );
 document.getElementById("newCheckBtn").addEventListener("click", resetAll);
 
+// ---------- Profil: Brand-Check nur mit abgeschlossenem Schnellstart ----------
+
+/** Zeigt statt der Eingabe die Karte mit Link zu S04. */
+function showProfileCard(title, text, linkText) {
+  document.getElementById("profilTitle").textContent = title;
+  document.getElementById("profilText").textContent = text;
+  document.getElementById("profilLink").textContent = linkText;
+  showState("profil");
+}
+
+/** «Tonalität, Farben und Bildsprache»: Liste mit «und» vor dem letzten Eintrag. */
+function joinWithUnd(items) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
+}
+
+/** Hinweis «Profil unvollständig» oben in der Eingabe-Karte, wenn Kriterien nicht beurteilbar sind. */
+function renderProfileHint(criteria) {
+  const hint = document.getElementById("profilHinweis");
+  if (criteria.length === 0) {
+    hint.hidden = true;
+    return;
+  }
+  const names = criteria.map((code) => CRITERIA[code] || code);
+  // Später (S05-Plan): Link direkt zu den fehlenden Angaben
+  document.getElementById("profilHinweisText").textContent =
+    `Diese Kriterien kann die KI nicht beurteilen, weil Angaben fehlen: ${joinWithUnd(names)}.`;
+  hint.hidden = false;
+}
+
+/** Lädt das Profil und zeigt danach die Eingabe oder die Karte «Profil fehlt». */
+async function checkProfile() {
+  let profile;
+  try {
+    const response = await fetch("/api/profile-get.php", { credentials: "include" });
+    if (response.status === 401) {
+      window.location.href = "/login.html";
+      return;
+    }
+    const data = await response.json();
+    if (data.status !== "success") throw new Error(data.message || `HTTP ${response.status}`);
+    profile = data.profile;
+  } catch (err) {
+    // Profil nicht ladbar: Eingabe trotzdem zeigen. Der Server prüft das Profil beim Senden nochmals (409).
+    console.error("Profil laden fehlgeschlagen:", err);
+    showState("eingabe");
+    return;
+  }
+
+  if (!profile) {
+    showProfileCard(
+      "Lege zuerst dein Markenprofil an",
+      "Der Brand-Check vergleicht deinen Post mit deinem Markenprofil. Dafür braucht es zuerst die Angaben aus dem Schnellstart.",
+      "Profil anlegen",
+    );
+  } else if (!profile.check_bereit) {
+    showProfileCard(
+      "Schliesse zuerst den Schnellstart ab",
+      "Fülle die Pflichtfelder aus und schliesse den Schnellstart ab. Dein Entwurf ist gespeichert, du machst dort weiter, wo du aufgehört hast.",
+      "Schnellstart fortsetzen",
+    );
+  } else {
+    renderProfileHint(profile.nicht_beurteilbar || []);
+    showState("eingabe");
+  }
+}
+
 // ---------- Start ----------
 
 renderPreview();
 updateFileErrors();
-showState("eingabe");
+checkProfile(); // zeigt danach die Eingabe oder die Karte «Profil fehlt»

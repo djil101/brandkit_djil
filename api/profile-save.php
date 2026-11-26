@@ -4,12 +4,13 @@
 // damit S04, S05 und S07 denselben Endpunkt nutzen.
 //
 // Body: { "felder": { "markenname": "Studio Morgenlicht", "wert": ["herzlich", "ehrlich"] },
-//         "abschliessen": false }
+//         "abschliessen": "schnellstart" }
 //   - Nur die gesendeten Felder werden geändert, alle anderen bleiben, wie sie sind.
 //   - Leerer Wert ("" oder []) leert das Feld.
 //   - Das erste Speichern legt das Profil an (Status «schnellstart» = Entwurf).
-//   - abschliessen: true (Button «Weiter» auf S04): Pflichtfelder müssen gefüllt sein,
-//     dann wechselt der Status von «schnellstart» auf «vertiefung».
+//   - abschliessen (optional): welcher Onboarding-Schritt fertig ist. Der Status geht nur vorwärts:
+//       "schnellstart" (S04): Pflichtfelder müssen gefüllt sein, schnellstart → vertiefung
+//       "vertiefung"   (S05): Schnellstart muss abgeschlossen sein, vertiefung → abgeschlossen
 // Antwort: { status: "success", profile: {...} } in derselben Form wie profile-get.php
 
 ini_set('session.cookie_httponly', 1);
@@ -41,7 +42,10 @@ $felder = $data['felder'] ?? null;
 if (!is_array($felder)) {
     respond(400, ['status' => 'error', 'message' => 'Ungültige Anfrage.']);
 }
-$abschliessen = ($data['abschliessen'] ?? false) === true;
+$abschliessen = $data['abschliessen'] ?? null;
+if ($abschliessen !== null && !in_array($abschliessen, ['schnellstart', 'vertiefung'], true)) {
+    respond(400, ['status' => 'error', 'message' => 'Ungültige Anfrage.']);
+}
 
 require_once '../system/config.php';  // $pdo
 require_once '../system/profile.php';
@@ -60,19 +64,35 @@ try {
 
     $summary = profile_summary($profile, profile_entries($pdo, $profileId));
 
-    // 3. «Weiter»: Pflichtfelder prüfen, dann Schnellstart abschliessen
-    if ($abschliessen) {
+    // 3. Onboarding-Schritt abschliessen (Status geht nur vorwärts, nie zurück)
+    if ($abschliessen !== null) {
+        // Für beide Schritte gilt: Pflichtfelder müssen gefüllt sein.
+        // Die Felder sind trotzdem gespeichert (Entwurf), nur der Status bleibt.
         if ($summary['fehlende_pflichtfelder'] !== []) {
-            // Die Felder sind trotzdem gespeichert (Entwurf), nur der Status bleibt
             respond(400, [
                 'status'                 => 'error',
                 'message'                => 'Bitte fülle alle Pflichtfelder aus.',
                 'fehlende_pflichtfelder' => $summary['fehlende_pflichtfelder'],
             ]);
         }
-        if ($profile['onboarding_status'] === 'schnellstart') {
-            profile_set_status($pdo, $profileId, 'vertiefung');
-            $profile['onboarding_status'] = 'vertiefung';
+
+        $current = $profile['onboarding_status'];
+        $next    = null;
+        if ($abschliessen === 'schnellstart' && $current === 'schnellstart') {
+            $next = 'vertiefung';
+        } elseif ($abschliessen === 'vertiefung') {
+            if ($current === 'schnellstart') {
+                respond(400, ['status' => 'error', 'message' => 'Schliesse zuerst den Schnellstart ab.']);
+            }
+            if ($current === 'vertiefung') {
+                $next = 'abgeschlossen';
+            }
+        }
+        // Alle anderen Fälle (z. B. S04 nochmals abschliessen, obwohl schon «abgeschlossen»): nichts ändern
+
+        if ($next !== null) {
+            profile_set_status($pdo, $profileId, $next);
+            $profile['onboarding_status'] = $next;
             $summary = profile_summary($profile, profile_entries($pdo, $profileId));
         }
     }

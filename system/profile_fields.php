@@ -47,10 +47,12 @@ const PROFILE_FIELDS = [
     ],
 
     // ---------- S05 Vertiefung: Meine Sprache ----------
-    // Gespeichert wird der gewählte Satz, position = Nummer des Duells (1 bis 5)
+    // Gespeichert wird pro Duell die gewählte Sprachfarbe, position = Nummer des Duells (1 bis 6).
+    // Die Sätze selbst stehen in SATZ_DUELLE (unten), die Sprachfarbe berechnet brand_check.php.
     'satz_duell' => [
-        'label' => 'Satz-Duelle (gewählte Sätze, die nach der Marke klingen)',
-        'required' => false, 'list' => true, 'max' => 5, 'format' => 'text', 'criterion' => 'A2',
+        'label' => 'Sprachfarbe nach Förster',
+        'required' => false, 'list' => true, 'max' => 6, 'format' => 'auswahl', 'criterion' => 'A2',
+        'options' => ['rot', 'blau', 'gruen', 'gelb'],
     ],
     'tonalitaet' => [
         'label' => 'Tonalität',
@@ -99,5 +101,60 @@ const PROFILE_FIELDS = [
         'label' => 'Bildsprache',
         'required' => false, 'list' => true, 'max' => 5, 'format' => 'auswahl', 'criterion' => 'A6',
         'options' => ['hell', 'natürlich', 'echte Menschen', 'Detailaufnahmen', 'farbig'],
+    ],
+];
+
+// ---------- Sprachfarben nach Hans-Peter Förster ----------
+// Quelle: https://hans-peter-foerster.de/die-methode
+// Name und Kurzbeschreibung erscheinen im Profiltext für den Prompt, z. B. «Rot (emotional)».
+const SPRACHFARBEN = [
+    'rot'   => ['name' => 'Rot',  'beschreibung' => 'emotional'],
+    'blau'  => ['name' => 'Blau', 'beschreibung' => 'faktenorientiert'],
+    'gruen' => ['name' => 'Grün', 'beschreibung' => 'konservativ'],
+    'gelb'  => ['name' => 'Gelb', 'beschreibung' => 'intuitiv'],
+];
+
+// ---------- Satz-Duelle (S05) ----------
+// 6 Duelle: jede Sprachfarbe einmal gegen jede andere. Beide Sätze eines Duells sagen inhaltlich dasselbe,
+// nur in einer anderen Sprachfarbe. Reihenfolge im Array = Anzeige (erste Farbe = Karte A, zweite = Karte B).
+// Gespeichert wird nur die Farbe. Der Satz wird in der Ansprache des Profils angezeigt ('du' oder 'sie').
+//
+// ENTWURF: Die Sätze sind Platzhalter, bis Damianas Tabelle eingesetzt ist. Die Technik hängt nicht davon ab.
+const SATZ_DUELLE = [
+    1 => [ // Thema: Erstgespräch
+        'rot'  => ['du'  => 'Ich freue mich riesig darauf, dich bei einem Kaffee kennenzulernen!',
+                   'sie' => 'Ich freue mich riesig darauf, Sie bei einem Kaffee kennenzulernen!'],
+        'blau' => ['du'  => 'Buche jetzt dein Erstgespräch: 30 Minuten, kostenlos und unverbindlich.',
+                   'sie' => 'Buchen Sie jetzt Ihr Erstgespräch: 30 Minuten, kostenlos und unverbindlich.'],
+    ],
+    2 => [ // Thema: Begleitung im Projekt
+        'gruen' => ['du'  => 'Seit über zehn Jahren begleiten wir Projekte wie deines, zuverlässig und Schritt für Schritt.',
+                    'sie' => 'Seit über zehn Jahren begleiten wir Projekte wie Ihres, zuverlässig und Schritt für Schritt.'],
+        'gelb'  => ['du'  => 'Lass uns gemeinsam herausfinden, was alles in deinem Projekt steckt.',
+                    'sie' => 'Lassen Sie uns gemeinsam herausfinden, was alles in Ihrem Projekt steckt.'],
+    ],
+    3 => [ // Thema: neue Öffnungszeiten
+        'blau'  => ['du'  => 'Neu: Samstags von 9 bis 13 Uhr für dich geöffnet.',
+                    'sie' => 'Neu: Samstags von 9 bis 13 Uhr für Sie geöffnet.'],
+        'gruen' => ['du'  => 'Wie gewohnt sind wir für dich da, neu auch am Samstagvormittag.',
+                    'sie' => 'Wie gewohnt sind wir für Sie da, neu auch am Samstagvormittag.'],
+    ],
+    4 => [ // Thema: neues Angebot
+        'gelb' => ['du'  => 'Etwas Neues entsteht: Lass dich überraschen, wohin uns diese Idee führt.',
+                   'sie' => 'Etwas Neues entsteht: Lassen Sie sich überraschen, wohin uns diese Idee führt.'],
+        'rot'  => ['du'  => 'Wir sind so stolz auf unser neues Angebot und können es kaum erwarten, es dir zu zeigen!',
+                   'sie' => 'Wir sind so stolz auf unser neues Angebot und können es kaum erwarten, es Ihnen zu zeigen!'],
+    ],
+    5 => [ // Thema: Dank an die Kundschaft
+        'gruen' => ['du'  => 'Danke für dein Vertrauen. Wir schätzen unsere langjährige Zusammenarbeit sehr.',
+                    'sie' => 'Danke für Ihr Vertrauen. Wir schätzen unsere langjährige Zusammenarbeit sehr.'],
+        'rot'   => ['du'  => 'Danke, du bist einfach grossartig! Ohne dich wäre das alles nicht möglich.',
+                    'sie' => 'Danke, Sie sind einfach grossartig! Ohne Sie wäre das alles nicht möglich.'],
+    ],
+    6 => [ // Thema: Einladung zum Workshop
+        'gelb' => ['du'  => 'Hol dir neue Impulse und entdecke Möglichkeiten, an die du noch nie gedacht hast.',
+                   'sie' => 'Holen Sie sich neue Impulse und entdecken Sie Möglichkeiten, an die Sie noch nie gedacht haben.'],
+        'blau' => ['du'  => 'Workshop am 12. März: 3 Stunden, 8 Plätze, Unterlagen inklusive.',
+                   'sie' => 'Workshop am 12. März: 3 Stunden, 8 Plätze, Unterlagen inklusive.'],
     ],
 ];

@@ -47,9 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond_error(405, 'Ungültige Anfrage.');
 }
 
-require_once '../system/config.php';       // $pdo und $openaiApiKey
-require_once '../system/ki_openai.php';    // ki_brand_check(), bindet brand_check.php ein
-require_once '../system/test_profile.php'; // vorläufig, bis das Profil aus der Datenbank kommt
+require_once '../system/config.php';    // $pdo und $openaiApiKey
+require_once '../system/ki_openai.php'; // ki_brand_check(), bindet brand_check.php ein
+require_once '../system/profile.php';   // Markenprofil aus der Datenbank
 
 // Zwei KI-Versuche à max. 90 s sollen nicht am Zeitlimit von PHP scheitern
 set_time_limit(200);
@@ -95,6 +95,24 @@ register_shutdown_function(function () use ($uploads) {
     }
 });
 
+// ---------- Profil prüfen (ohne Profil gibt es nichts zu vergleichen) ----------
+// Erst hier, nach register_shutdown_function: So werden die Bilder auch bei dieser Meldung gelöscht.
+// Der Brand-Check läuft nur mit abgeschlossenem Schnellstart und allen Pflichtfeldern.
+// Kein Rückfall aufs Testprofil. 409 = «Konflikt»: Die Anfrage ist gültig, aber der Zustand passt noch nicht.
+try {
+    $profile = profile_find($pdo, (int) $_SESSION['user_id']);
+    $entries = $profile ? profile_entries($pdo, (int) $profile['id']) : [];
+} catch (Throwable $e) {
+    error_log('Brand-Check Profil laden: ' . $e->getMessage());
+    respond_error(500, 'Dein Profil konnte nicht geladen werden. Bitte versuch es nochmals.', $e->getMessage());
+}
+if ($profile === null) {
+    respond_error(409, 'Lege zuerst dein Markenprofil an.');
+}
+if (!profile_summary($profile, $entries)['check_bereit']) {
+    respond_error(409, 'Schliesse zuerst den Schnellstart ab.');
+}
+
 try {
     if (count($uploads) < 1) {
         respond_error(400, 'Bitte lade mindestens ein Bild hoch.');
@@ -127,9 +145,7 @@ try {
         $images[] = ['path' => $upload['tmp_name'], 'mime' => $mime];
     }
 
-    // ---------- 3. Profil laden und Prompt bauen ----------
-    // Später: Zeilen aus brand_profile_entries für $_SESSION['user_id'] (gleiche Form)
-    $entries     = test_profile_entries();
+    // ---------- 3. Prompt bauen ($entries wurde oben aus der Datenbank geladen) ----------
     $profileText = format_profile_for_prompt($entries);
     $prompt      = build_brand_check_prompt($profileText, $caption);
 

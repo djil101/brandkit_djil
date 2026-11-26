@@ -64,10 +64,66 @@ function profile_values(array $entries): array
     }
 
     foreach ($values as $key => $list) {
-        ksort($list);                         // nach position sortieren
-        $values[$key] = array_values($list);  // Schlüssel wieder 0, 1, 2 ...
+        ksort($list); // nach position sortieren
+        // Schlüssel wieder 0, 1, 2 … Ausnahme satz_duell: Schlüssel = Nummer des Duells (1 bis 6),
+        // sie wird gebraucht, um den gewählten Satz in SATZ_DUELLE zu finden.
+        $values[$key] = $key === 'satz_duell' ? $list : array_values($list);
     }
     return $values;
+}
+
+// ---------- Sprachfarbe (Förster) aus den Satz-Duellen ----------
+
+/**
+ * Häufigste Farbe(n) aus den Duellen, z. B. ['rot'] oder bei Gleichstand ['rot', 'gelb'].
+ * Reihenfolge bei Gleichstand wie in SPRACHFARBEN (rot, blau, gruen, gelb). Keine Duelle: [].
+ */
+function sprachfarben(array $duelChoices): array
+{
+    $counts = array_count_values(array_values($duelChoices));
+    if ($counts === []) {
+        return [];
+    }
+    $max = max($counts);
+    $top = [];
+    foreach (array_keys(SPRACHFARBEN) as $color) {
+        if (($counts[$color] ?? 0) === $max) {
+            $top[] = $color;
+        }
+    }
+    return $top;
+}
+
+/** «Rot (emotional)» oder bei Gleichstand «Rot (emotional), mit Gelb (intuitiv)». Keine Duelle: ''. */
+function sprachfarbe_text(array $duelChoices): string
+{
+    $names = array_map(
+        fn($color) => SPRACHFARBEN[$color]['name'] . ' (' . SPRACHFARBEN[$color]['beschreibung'] . ')',
+        sprachfarben($duelChoices)
+    );
+    if ($names === []) {
+        return '';
+    }
+    $first = array_shift($names);
+    if ($names === []) {
+        return $first;
+    }
+    // Mehrere gleich häufig: «X, mit Y» bzw. «X, mit Y und Z»
+    $last = array_pop($names);
+    return $first . ', mit ' . ($names ? implode(', ', $names) . ' und ' : '') . $last;
+}
+
+/** Die gewählten Sätze der Duelle in der Ansprache des Profils ('Du' oder 'Sie'). */
+function duel_sentences(array $duelChoices, string $ansprache): array
+{
+    $form = $ansprache === 'Sie' ? 'sie' : 'du';
+    $sentences = [];
+    foreach ($duelChoices as $nr => $color) {
+        if (isset(SATZ_DUELLE[$nr][$color])) {
+            $sentences[] = SATZ_DUELLE[$nr][$color][$form];
+        }
+    }
+    return $sentences;
 }
 
 /**
@@ -77,7 +133,7 @@ function profile_values(array $entries): array
  *   Bildsprache: keine Angabe
  *
  * $entries hat dieselbe Form wie die Zeilen aus brand_profile_entries
- * (field_key, value, position), z. B. aus test_profile_entries().
+ * (field_key, value, position), z. B. aus profile_entries() in profile.php.
  * Reihenfolge und Bezeichnungen kommen aus PROFILE_FIELDS. Leere Felder werden als
  * «keine Angabe» ausgeschrieben, damit die KI dort «nicht_beurteilbar» wählt (Regel 3 im Prompt).
  */
@@ -90,7 +146,9 @@ function format_profile_for_prompt(array $entries): string
         if (empty($values[$key])) {
             $lines[] = $field['label'] . ': keine Angabe';
         } elseif ($key === 'satz_duell') {
-            $lines[] = $field['label'] . ': ' . quote_sentences($values[$key], ', ');
+            // «Sprachfarbe nach Förster: Rot (emotional), mit Gelb (intuitiv)»
+            $text    = sprachfarbe_text($values[$key]);
+            $lines[] = $field['label'] . ': ' . ($text === '' ? 'keine Angabe' : $text);
         } else {
             $lines[] = $field['label'] . ': ' . implode(', ', $values[$key]);
         }
@@ -401,13 +459,15 @@ function build_improved_prompt(array $values, array $hints, string $caption): st
     $parts = [];
 
     if ($captionHints) {
+        $duelSentences = duel_sentences($values['satz_duell'] ?? [], $values['ansprache'][0] ?? 'Du');
         $mundart = ($values['regel_mundart'][0] ?? null) === 'ja';
         $parts[] = fill_template(read_template(IMPROVE_CAPTION_FILE), [
             'MARKENNAME'        => $list('markenname'),
             'BRANCHE'           => $list('branche'),
             'ANSPRACHE'         => $list('ansprache'),
             'TONALITAET'        => $list('tonalitaet'),
-            'SATZ_DUELLE'       => empty($values['satz_duell']) ? null : quote_sentences($values['satz_duell'], ' '),
+            // Gewählte Sätze als Beispiele für den Ton (gespeichert ist nur die Farbe, der Satz kommt aus SATZ_DUELLE)
+            'SATZ_DUELLE'       => $duelSentences ? quote_sentences($duelSentences, ' ') : null,
             'WERTE'             => $list('wert'),
             'LIEBLINGSWOERTER'  => $list('lieblingswort'),
             'NOGO_WOERTER'      => $list('nogo_wort'),

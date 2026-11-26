@@ -269,7 +269,7 @@ async function finish(target) {
     await saveQueue; // laufende automatische Speichervorgänge zuerst fertig werden lassen
     setStatus("Speichert …");
     // Alle Felder nochmals mitsenden: falls ein change-Ereignis noch nicht kam (z. B. Enter im Feld)
-    const result = await postProfile({ felder, abschliessen: true });
+    const result = await postProfile({ felder, abschliessen: "schnellstart" });
 
     if (result.ok) {
       setStatus("Gespeichert");

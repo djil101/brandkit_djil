@@ -13,7 +13,7 @@
 //     gelb oder rot ergeben
 //   - farbe_ausnahme ist leer, das ist erlaubt
 //
-// Positionen: Listen ab 0, Einzelwerte 0. Ausnahme satz_duell: position = Nummer des Duells (1 bis 5).
+// Positionen: Listen ab 0, Einzelwerte 0. Ausnahme satz_duell: position = Nummer des Duells (1 bis 6), Wert = Sprachfarbe.
 
 function test_profile_entries(): array
 {
@@ -30,11 +30,13 @@ function test_profile_entries(): array
         ['wert', 'verspielt', 2],
 
         // S05 Meine Sprache
-        ['satz_duell', 'Ich freue mich riesig, dich kennenzulernen!', 1],
-        ['satz_duell', 'Bei uns darf gelacht, gekleckert und getobt werden.', 2],
-        ['satz_duell', 'Echte Momente sind mir wichtiger als gestellte Posen.', 3],
-        ['satz_duell', 'Lass uns einfach losspazieren und schauen, was passiert.', 4],
-        ['satz_duell', 'Deine Familie, so wie sie ist.', 5],
+        // Satz-Duelle: gewählte Sprachfarbe pro Duell (1 bis 6). Rot 3×, Gelb 2×, Blau 1× → «Rot (emotional)»
+        ['satz_duell', 'rot', 1],
+        ['satz_duell', 'gelb', 2],
+        ['satz_duell', 'blau', 3],
+        ['satz_duell', 'rot', 4],
+        ['satz_duell', 'rot', 5],
+        ['satz_duell', 'gelb', 6],
         ['tonalitaet', 'herzlich', 0],
         ['tonalitaet', 'locker', 1],
         ['regel_emojis', 'wenige', 0],

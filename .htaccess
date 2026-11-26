@@ -1,0 +1,9 @@
+# .htaccess (Root der Website)
+# Browser soll bei jedem Aufruf nachfragen, ob sich die Datei geändert hat.
+# Unverändert = kurze Antwort 304, der Browser nimmt seine Kopie (kaum langsamer).
+# Verhindert, dass nach einem SFTP-Upload noch alte Skripte laufen.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

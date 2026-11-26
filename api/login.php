@@ -7,6 +7,21 @@ session_start();
 header('Content-Type: application/json');
 
 require_once '../system/config.php';
+require_once '../system/profile.php'; // profile_find()
+
+/**
+ * Seite nach dem Login (Flow-Regel S03):
+ * kein Profil oder Schnellstart nicht abgeschlossen (Entwurf) → S04, sonst → Dashboard.
+ * Im S05-Plan kommt dazu: Status «vertiefung» → S05.
+ */
+function next_page_after_login(PDO $pdo, int $userId): string
+{
+    $profile = profile_find($pdo, $userId);
+    if ($profile === null || $profile['onboarding_status'] === 'schnellstart') {
+        return '/onboarding.html';
+    }
+    return '/dashboard.html';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $data = json_decode(file_get_contents("php://input"), true);
@@ -30,7 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['email']   = $email;
 
-        echo json_encode(["status" => "success"]);
+        // "weiter": Die Regel steht auf dem Server, login.js leitet nur dorthin
+        echo json_encode([
+            "status" => "success",
+            "weiter" => next_page_after_login($pdo, (int) $user['id']),
+        ]);
     } else {
         echo json_encode(["status" => "error", "message" => "Invalid credentials"]);
     }

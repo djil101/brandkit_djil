@@ -15,7 +15,11 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const result = await response.json();
 
     if (result.status === "success") {
-      window.location.href = "/dashboard.html";
+      // login.php sagt, wohin es geht: ohne fertigen Schnellstart zu S04, sonst zum Dashboard.
+      // Nur Pfade auf dieser Website erlauben (beginnt mit «/», aber nicht «//» = andere Domain).
+      const weiter = result.weiter || "";
+      const target = weiter.startsWith("/") && !weiter.startsWith("//") ? weiter : "/dashboard.html";
+      window.location.href = target;
     } else {
       alert(result.message || "Anmeldung fehlgeschlagen.");
     }

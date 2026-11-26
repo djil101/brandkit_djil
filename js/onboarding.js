@@ -2,6 +2,7 @@
 // Der Login-Schutz kommt von auth.js (leitet ohne Login auf /login.html um).
 // Ablauf: Profil laden und Formular füllen → jedes Feld beim Verlassen automatisch speichern (Entwurf)
 // → «Zum Dashboard» oder «Marke vertiefen» prüft die Pflichtfelder und schliesst den Schnellstart ab.
+// Laden, Speichern und Abschliessen kommen aus profil-speichern.js (gemeinsam mit S05).
 
 const TEXT_FIELDS = ["markenname", "branche", "angebot", "zielgruppe", "region"];
 const MAX_WERTE = 3;
@@ -18,7 +19,6 @@ const form = document.getElementById("profileForm");
 const formError = document.getElementById("formError");
 const formErrorTitle = document.getElementById("formErrorTitle");
 const formErrorText = document.getElementById("formErrorText");
-const saveStatus = document.getElementById("saveStatus");
 const finishBtn = document.getElementById("finishBtn");
 const deepenBtn = document.getElementById("deepenBtn");
 const wertList = document.getElementById("wertList");
@@ -37,12 +37,6 @@ function showFormError(title, text) {
   formError.scrollIntoView({ block: "center" });
 }
 
-/** Statuszeile bei den Buttons (aria-live): «Gespeichert» in Grün oder eine Fehlermeldung in Rot. */
-function setStatus(text, isError = false) {
-  saveStatus.textContent = text;
-  saveStatus.classList.toggle("is-error", isError);
-}
-
 /** Meldung unter einem Pflichtfeld setzen (text) oder entfernen (null). */
 function setFieldError(key, text) {
   const errorEl = document.getElementById(`${key}-error`);
@@ -51,47 +45,6 @@ function setFieldError(key, text) {
   // aria-invalid: Screenreader sagen «ungültig», CSS färbt den Rahmen rot
   const targets = key === "ansprache" ? form.querySelectorAll('input[name="ansprache"]') : [document.getElementById(key)];
   targets.forEach((el) => (text ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid")));
-}
-
-// ---------- Mit der API reden ----------
-
-/** Sendet Felder an profile-save.php. Gibt { ok, status, data } zurück, wirft nur bei Netzwerkfehlern. */
-async function postProfile(body) {
-  const response = await fetch("/api/profile-save.php", {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (response.status === 401) {
-    window.location.href = "/login.html";
-  }
-  const data = await response.json().catch(() => null);
-  return { ok: response.ok && data && data.status === "success", status: response.status, data };
-}
-
-// Warteschlange: Speichervorgänge laufen nacheinander, nie gleichzeitig. Sonst könnte eine ältere
-// Anfrage (z. B. Werte mit 2 Einträgen) nach einer neueren ankommen und sie überschreiben.
-let saveQueue = Promise.resolve();
-
-/** Speichert ein einzelnes Feld automatisch. Die Eingabe bleibt in jedem Fall im Feld stehen. */
-function saveField(key, value) {
-  saveQueue = saveQueue.then(async () => {
-    setStatus("Speichert …");
-    try {
-      const result = await postProfile({ felder: { [key]: value } });
-      if (result.ok) {
-        setStatus("Gespeichert");
-      } else {
-        const message = (result.data && result.data.message) || "Bitte versuch es nochmals.";
-        setStatus(`Nicht gespeichert: ${message}`, true);
-      }
-    } catch (err) {
-      console.error("Speichern fehlgeschlagen:", err);
-      setStatus("Nicht gespeichert: Keine Verbindung. Deine Eingabe bleibt stehen.", true);
-    }
-  });
-  return saveQueue;
 }
 
 // ---------- Formular füllen und auslesen ----------
@@ -173,7 +126,7 @@ function addWert(fromBlur = false) {
   }
   // Doppelte Werte (ohne Gross-/Kleinschreibung) nicht nochmals aufnehmen
   if (werte.some((w) => w.toLowerCase() === wert.toLowerCase())) {
-    setStatus(`«${wert}» ist schon in deinen Werten.`, true);
+    setSaveStatus(`«${wert}» ist schon in deinen Werten.`, true);
     if (fromBlur) closeWertInput();
     else wertInput.select();
     return;
@@ -181,7 +134,7 @@ function addWert(fromBlur = false) {
   werte.push(wert);
   wertInput.value = "";
   renderWerte();
-  saveField("wert", werte);
+  saveProfileField("wert", werte);
 
   if (fromBlur) {
     closeWertInput();
@@ -196,7 +149,7 @@ function removeWert(index) {
   werte.splice(index, 1);
   closeWertInput();
   renderWerte();
-  saveField("wert", werte);
+  saveProfileField("wert", werte);
   addWertBtn.focus(); // der Entfernen-Button ist weg, Fokus auf «+ Wert hinzufügen»
 }
 
@@ -223,7 +176,7 @@ TEXT_FIELDS.forEach((key) => {
   input.addEventListener("change", () => {
     const value = input.value.trim();
     if (REQUIRED[key] && value !== "") setFieldError(key, null);
-    saveField(key, value);
+    saveProfileField(key, value);
   });
 });
 
@@ -231,7 +184,7 @@ TEXT_FIELDS.forEach((key) => {
 form.querySelectorAll('input[name="ansprache"]').forEach((radio) => {
   radio.addEventListener("change", () => {
     setFieldError("ansprache", null);
-    saveField("ansprache", radio.value);
+    saveProfileField("ansprache", radio.value);
   });
 });
 
@@ -266,13 +219,10 @@ async function finish(target) {
   finishBtn.disabled = true;
   deepenBtn.disabled = true;
   try {
-    await saveQueue; // laufende automatische Speichervorgänge zuerst fertig werden lassen
-    setStatus("Speichert …");
-    // Alle Felder nochmals mitsenden: falls ein change-Ereignis noch nicht kam (z. B. Enter im Feld)
-    const result = await postProfile({ felder, abschliessen: "schnellstart" });
+    // Wartet auf laufende Speichervorgänge und sendet alle Felder nochmals mit (profil-speichern.js)
+    const result = await finishProfileStep(felder, "schnellstart");
 
     if (result.ok) {
-      setStatus("Gespeichert");
       window.location.href = target;
       return;
     }
@@ -284,11 +234,10 @@ async function finish(target) {
     } else {
       showFormError("Speichern hat nicht geklappt", data.message || "Bitte versuch es nochmals.");
     }
-    setStatus("");
   } catch (err) {
     console.error("Abschliessen fehlgeschlagen:", err);
     showFormError("Keine Verbindung", "Prüfe dein Internet und versuch es nochmals. Deine Eingaben bleiben stehen.");
-    setStatus("");
+    setSaveStatus("");
   } finally {
     finishBtn.disabled = false;
     deepenBtn.disabled = false;
@@ -305,16 +254,11 @@ deepenBtn.addEventListener("click", () => finish("/vertiefung.html"));
 
 async function loadProfile() {
   try {
-    const response = await fetch("/api/profile-get.php", { credentials: "include" });
-    if (response.status === 401) {
-      window.location.href = "/login.html";
-      return;
-    }
-    const data = await response.json();
-    if (data.status !== "success") throw new Error(data.message || `HTTP ${response.status}`);
+    const profile = await fetchProfile();
+    if (profile === undefined) return; // nicht eingeloggt, Weiterleitung zum Login läuft
 
     // profile ist null, wenn noch nichts gespeichert wurde: Formular bleibt leer
-    if (data.profile) fillForm(data.profile.felder);
+    if (profile) fillForm(profile.felder);
     else renderWerte();
     form.inert = false;
   } catch (err) {

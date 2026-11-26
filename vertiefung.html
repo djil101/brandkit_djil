@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vertiefung · brandkit</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header" data-variant="app"></header>
+
+    <!-- Onboarding Vertiefung (S05), Gestaltung nach Figma-Frame «S05 Onboarding Vertiefung».
+         Alles freiwillig. vertiefung.js füllt das Formular aus dem Profil und speichert jede Änderung
+         automatisch (profil-speichern.js). Ohne abgeschlossenen Schnellstart geht es zurück zu S04. -->
+    <main class="container">
+      <div class="bc-narrow">
+        <ol class="ob-steps" aria-label="Fortschritt">
+          <li class="is-done"><span class="ob-step-nr">1</span>Schnellstart<span class="visually-hidden"> (erledigt)</span></li>
+          <li class="is-current" aria-current="step"><span class="ob-step-nr">2</span>Vertiefung</li>
+          <li><span class="ob-step-nr">3</span>Fertig</li>
+        </ol>
+
+        <h1 class="ob-title">Vertiefung: Sprache und Look</h1>
+        <p class="text-muted">Je mehr du angibst, desto genauer wird der Brand-Check. Alles hier ist freiwillig.</p>
+
+        <div id="loadError" class="bc-alert bc-alert-error" role="alert" hidden>
+          <span class="bc-alert-icon" aria-hidden="true">!</span>
+          <div>
+            <p class="bc-alert-title">Dein Profil konnte nicht geladen werden</p>
+            <p class="bc-alert-text">Lade die Seite neu. Wenn es wieder nicht klappt, versuch es später nochmals.</p>
+          </div>
+        </div>
+
+        <!-- inert: bis das Profil geladen ist, kann man nichts eingeben -->
+        <form id="vertiefungForm" novalidate inert>
+          <!-- ========== Karte «Meine Sprache» ========== -->
+          <section class="card bc-card ob-form" aria-labelledby="spracheTitle">
+            <h2 id="spracheTitle" class="ob-card-title">Meine Sprache</h2>
+
+            <!-- Satz-Duelle: vertiefung.js baut die 6 Duelle aus profile.satz_duelle (Sätze in deiner Ansprache).
+                 Immer nur ein Duell sichtbar, blättern mit «Vorheriges» und «Nächstes Duell». -->
+            <div id="satz-duelle" class="ob-block">
+              <p class="bc-label" id="duelQuestion">Satz-Duell: Welcher Satz klingt mehr nach dir?</p>
+              <div id="duelList"></div>
+              <div class="ob-duel-nav">
+                <button type="button" id="prevDuelBtn" class="bc-link-btn">← Vorheriges</button>
+                <p id="duelCounter" class="text-muted bc-small" aria-live="polite"></p>
+                <button type="button" id="nextDuelBtn" class="bc-link-btn">Nächstes Duell →</button>
+              </div>
+            </div>
+
+            <!-- Werte wie in PROFILE_FIELDS (system/profile_fields.php), dort bei Änderungen nachführen -->
+            <fieldset id="tonalitaet" class="ob-fieldset">
+              <legend>Tonalität</legend>
+              <p class="text-muted bc-small ob-hint">Wie klingt deine Marke? Mehrere Antworten möglich.</p>
+              <div class="ob-chips">
+                <label class="ob-choice"><input type="checkbox" name="tonalitaet" value="locker" class="visually-hidden" /><span>locker</span></label>
+                <label class="ob-choice"><input type="checkbox" name="tonalitaet" value="herzlich" class="visually-hidden" /><span>herzlich</span></label>
+                <label class="ob-choice"><input type="checkbox" name="tonalitaet" value="fachlich" class="visually-hidden" /><span>fachlich</span></label>
+                <label class="ob-choice"><input type="checkbox" name="tonalitaet" value="frech" class="visually-hidden" /><span>frech</span></label>
+                <label class="ob-choice"><input type="checkbox" name="tonalitaet" value="ruhig" class="visually-hidden" /><span>ruhig</span></label>
+              </div>
+            </fieldset>
+
+            <!-- Hausregeln: je eine Wahl (Radio-Buttons als Chips) -->
+            <div id="hausregeln" class="ob-rules">
+              <fieldset class="ob-fieldset">
+                <legend>Emojis</legend>
+                <div class="ob-chips">
+                  <label class="ob-choice"><input type="radio" name="regel_emojis" value="keine" class="visually-hidden" /><span>keine</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_emojis" value="wenige" class="visually-hidden" /><span>wenige</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_emojis" value="viele" class="visually-hidden" /><span>viele</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="ob-fieldset">
+                <legend>Mundart</legend>
+                <div class="ob-chips">
+                  <label class="ob-choice"><input type="radio" name="regel_mundart" value="ja" class="visually-hidden" /><span>ja</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_mundart" value="nein" class="visually-hidden" /><span>nein</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="ob-fieldset">
+                <legend>Gendern</legend>
+                <div class="ob-chips">
+                  <label class="ob-choice"><input type="radio" name="regel_gendern" value="Doppelpunkt" class="visually-hidden" /><span>Doppelpunkt</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_gendern" value="Binnen-I" class="visually-hidden" /><span>Binnen-I</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_gendern" value="neutral" class="visually-hidden" /><span>neutral</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="ob-fieldset">
+                <legend>Anglizismen</legend>
+                <div class="ob-chips">
+                  <label class="ob-choice"><input type="radio" name="regel_anglizismen" value="vermeiden" class="visually-hidden" /><span>vermeiden</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_anglizismen" value="wenige" class="visually-hidden" /><span>wenige</span></label>
+                  <label class="ob-choice"><input type="radio" name="regel_anglizismen" value="erlaubt" class="visually-hidden" /><span>erlaubt</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- Wortwahl: Eingabe am Komma getrennt, gespeichert als Liste -->
+            <div id="wortwahl" class="ob-row">
+              <div class="form-field">
+                <label for="lieblingswort">Wörter, die zu dir passen</label>
+                <input type="text" id="lieblingswort" placeholder="z. B. begleiten, gemeinsam" aria-describedby="wortwahlHint" />
+              </div>
+              <div class="form-field">
+                <label for="nogo_wort">Wörter, die du vermeidest</label>
+                <input type="text" id="nogo_wort" placeholder="z. B. Patient, billig" aria-describedby="wortwahlHint" />
+              </div>
+            </div>
+            <p id="wortwahlHint" class="text-muted bc-small ob-hint ob-hint-after">Mehrere Wörter mit Komma trennen, höchstens 20 pro Feld.</p>
+
+            <!-- Lernimpuls: Farben, Funktionen und Verhaltensstile nach Förster («Auf einen Blick»,
+                 hans-peter-foerster.de/die-methode). Die Beispielsätze sind eigene. -->
+            <details class="bc-alert bc-alert-info ob-learn">
+              <summary>
+                <span class="bc-alert-icon" aria-hidden="true">i</span>
+                <span class="bc-alert-title">Lernimpuls: Was ist eine Sprachfarbe?</span>
+              </summary>
+              <div class="ob-learn-body">
+                <p>
+                  Eine Sprachfarbe beschreibt, wie deine Texte wirken. Der Texter Hans-Peter Förster unterscheidet vier
+                  Farben, jede mit einer eigenen Aufgabe:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Rot, emotional:</strong> Kontaktfunktion. Sympathie, Herz und Emotion.
+                    «Wir freuen uns riesig auf dich!»
+                  </li>
+                  <li>
+                    <strong>Blau, rational:</strong> Informationsfunktion. Zahlen, Daten und Fakten.
+                    «Erstgespräch: 30 Minuten, kostenlos.»
+                  </li>
+                  <li>
+                    <strong>Grün, konservativ:</strong> Garantiefunktion. Garantie, Nachweis und Ordnung.
+                    «Seit zehn Jahren zuverlässig für dich da.»
+                  </li>
+                  <li>
+                    <strong>Gelb, intuitiv:</strong> Erlebnisfunktion. Vision, Idee und Begeisterung.
+                    «Stell dir vor, was alles möglich wird.»
+                  </li>
+                </ul>
+                <p>
+                  Aus den Satz-Duellen oben berechnet Brandkit die Farbe, die du am häufigsten gewählt hast. Bei Gleichstand
+                  zählen alle gleich häufigen. Der Brand-Check vergleicht deine Posts damit (Kriterium Tonalität).
+                </p>
+                <p class="bc-small">
+                  <a href="https://hans-peter-foerster.de/die-methode" target="_blank" rel="noopener">Mehr zur Methode von Hans-Peter Förster</a>
+                  (öffnet in einem neuen Tab)
+                </p>
+              </div>
+            </details>
+          </section>
+
+          <!-- Karte «Mein Look» folgt in Schritt 4 -->
+        </form>
+
+        <!-- Buttons «Zurück», «Überspringen», «Profil abschliessen» folgen in Schritt 4 -->
+        <div class="bc-actions bc-actions-split">
+          <p id="saveStatus" class="bc-copy-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Ein Satz-Duell: zwei Karten A und B als Radio-Buttons (Tastatur: Pfeiltasten) -->
+    <template id="tplDuel">
+      <fieldset class="ob-fieldset ob-duel" hidden>
+        <legend class="visually-hidden"></legend>
+        <div class="ob-duel-options"></div>
+      </fieldset>
+    </template>
+    <template id="tplDuelOption">
+      <label class="ob-duel-option">
+        <input type="radio" class="visually-hidden" />
+        <span class="ob-duel-card">
+          <span class="ob-duel-letter"></span>
+          <span class="ob-duel-text"></span>
+        </span>
+      </label>
+    </template>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/header.js"></script>
+    <script src="/js/profil-speichern.js"></script>
+    <script src="/js/vertiefung.js"></script>
+    <script src="/js/logout.js"></script>
+  </body>
+</html>

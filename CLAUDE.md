@@ -147,7 +147,7 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 
 - Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (S04, SVG oder PNG, max. 5 MB).
 - Beispielbilder (Wireframe S05) werden im IM5 **nicht** umgesetzt.
-- Satz-Duelle nach den Sprachfarben von Hans-Peter Förster (Rot emotional, Blau faktenorientiert,
+- Satz-Duelle nach den Sprachfarben von Hans-Peter Förster (Verhaltensstil: Rot emotional, Blau rational,
   Grün konservativ, Gelb intuitiv): 6 Duelle, jede Farbe einmal gegen jede andere, beide Sätze sagen
   inhaltlich dasselbe. Die Sätze stehen in `SATZ_DUELLE` (`system/profile_fields.php`) in Du- und Sie-Fassung,
   gespeichert wird nur die gewählte Farbe. Angezeigt und im verbesserten Prompt verwendet wird der Satz

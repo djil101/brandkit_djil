@@ -105,11 +105,15 @@ const PROFILE_FIELDS = [
 ];
 
 // ---------- Sprachfarben nach Hans-Peter Förster ----------
-// Quelle: https://hans-peter-foerster.de/die-methode
-// Name und Kurzbeschreibung erscheinen im Profiltext für den Prompt, z. B. «Rot (emotional)».
+// Quelle: https://hans-peter-foerster.de/die-methode («Auf einen Blick»)
+//   Rot   Kontaktfunktion (Sympathie, Herz, Emotion),          Verhaltensstil emotional
+//   Blau  Informationsfunktion (Zahlen, Daten, Fakten),        Verhaltensstil rational
+//   Grün  Garantiefunktion (Garantie, Nachweis, Ordnung),      Verhaltensstil konservativ
+//   Gelb  Erlebnisfunktion (Vision, Idee, Begeisterung),       Verhaltensstil intuitiv
+// Name und Verhaltensstil erscheinen im Profiltext für den Prompt, z. B. «Rot (emotional)».
 const SPRACHFARBEN = [
     'rot'   => ['name' => 'Rot',  'beschreibung' => 'emotional'],
-    'blau'  => ['name' => 'Blau', 'beschreibung' => 'faktenorientiert'],
+    'blau'  => ['name' => 'Blau', 'beschreibung' => 'rational'],
     'gruen' => ['name' => 'Grün', 'beschreibung' => 'konservativ'],
     'gelb'  => ['name' => 'Gelb', 'beschreibung' => 'intuitiv'],
 ];

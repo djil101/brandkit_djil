@@ -1311,3 +1311,170 @@ select:focus {
     text-align: center;
   }
 }
+
+/* ---------- Vertiefung (S05) ---------- */
+/* Baut auf den ob-Klassen von S04 auf (Fortschritt, Chips, Felder). */
+
+/* Erledigter Schritt im Fortschritt: lila Kreis, lila Linie zum nächsten Schritt */
+.ob-steps .is-done .ob-step-nr {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.ob-steps .is-done + li::before {
+  background: var(--color-primary);
+}
+
+.ob-card-title {
+  margin-bottom: 24px;
+  font-size: 1.25rem;
+}
+
+.ob-block {
+  margin-bottom: 24px;
+}
+
+/* Satz-Duell: zwei Karten nebeneinander */
+.ob-duel {
+  margin: 0;
+}
+
+.ob-duel-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.ob-duel-option {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1rem; /* .ob-form label setzt 14 px, die Sätze sind aber Fliesstext (16 px) */
+  cursor: pointer;
+}
+
+.ob-duel-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+/* Gewählte Karte: dicker lila Rand und getönter Hintergrund (nicht nur Farbe: auch die Randstärke ändert sich) */
+.ob-duel-option input:checked + .ob-duel-card {
+  padding: 19px; /* 1 px weniger, weil der Rand 1 px dicker ist: Karte springt nicht */
+  border: 2px solid var(--color-primary);
+  background: var(--color-surface-tint);
+}
+
+.ob-duel-option input:focus-visible + .ob-duel-card {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ob-duel-letter {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ob-duel-text {
+  color: var(--color-text);
+}
+
+.ob-duel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.ob-duel-nav p {
+  margin: 0;
+}
+
+.bc-link-btn:disabled {
+  opacity: 0.4;
+  text-decoration: none;
+  cursor: default;
+}
+
+/* Hausregeln: vier Gruppen nebeneinander, umbrechend */
+.ob-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  margin-bottom: 24px;
+}
+
+.ob-rules .ob-fieldset {
+  margin-bottom: 0;
+}
+
+/* Hinweis unter den zwei Wortwahl-Feldern (die Felder haben schon 24 px Abstand nach unten) */
+.ob-hint-after {
+  margin-top: -20px;
+  margin-bottom: 24px;
+}
+
+/* Lernimpuls: aufklappbar (<details>), im Stil der Info-Box */
+.ob-learn {
+  display: block;
+  margin-bottom: 0;
+}
+
+.ob-learn summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none; /* Standard-Dreieck ausblenden, eigenes Zeichen rechts */
+  cursor: pointer;
+}
+
+.ob-learn summary::-webkit-details-marker {
+  display: none;
+}
+
+.ob-learn summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.ob-learn[open] summary::after {
+  content: "−";
+}
+
+.ob-learn-body {
+  margin-top: 12px;
+  padding-left: 36px; /* bündig mit dem Titel neben dem Icon */
+  font-size: 15px;
+}
+
+.ob-learn-body ul {
+  margin: 0 0 var(--space-3);
+  padding-left: 20px;
+}
+
+.ob-learn-body li + li {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .ob-duel-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ob-learn-body {
+    padding-left: 0;
+  }
+}

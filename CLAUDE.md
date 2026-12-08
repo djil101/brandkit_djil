@@ -41,21 +41,23 @@ Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projek
 Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 8. Dezember 2026:
 
 - Seiten im Root (`lang="de-CH"`): `index.html` (S01), `login.html`, `register.html`, `dashboard.html` (S06,
-  früher `protected.html`), `onboarding.html` (S04), `vertiefung.html` (S05), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
+  früher `protected.html`), `onboarding.html` (S04), `vertiefung.html` (S05), `ki-briefing.html` (S08), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
 - `.htaccess` im Root: `Cache-Control: no-cache` für HTML, JS und CSS (nach dem SFTP-Upload keine alten Skripte)
 - `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04, S05 oder Dashboard), `logout.php`,
-  `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05), `brand-check.php`
-- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `onboarding.js`, `vertiefung.js`,
-  `brand-check.js`, `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`,
-  `profil-speichern.js` (Profil laden, automatisch speichern, Onboarding-Schritt abschliessen; für S04 und S05)
+  `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05), `briefing-get.php` (S08),
+  `brand-check.php`
+- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `dashboard.js`, `onboarding.js`, `vertiefung.js`,
+  `ki-briefing.js`, `brand-check.js`, `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`,
+  `profil-speichern.js` (Profil laden, automatisch speichern, Onboarding-Schritt abschliessen; für S04 und S05),
+  `profil-links.js` (Kriterium → Name und Anker der fehlenden Profilangabe; für S06, S08, S09/S10)
 - `css/style.css`: einziges Stylesheet
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
   `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln),
   `profile.php` (Profil lesen, prüfen, speichern: Listen pro Feld löschen und neu einfügen in einer Transaktion),
   `test_profile.php` (Testprofil «Studio Morgenlicht», wird nicht mehr benutzt), `brand_check.php` (Profiltext, Prompt füllen,
-  Antwort prüfen und vervollständigen), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
-  `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`)
+  Antwort prüfen und vervollständigen), `ki_briefing.php` (KI-Briefing aus der Vorlage), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
+  `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`, `ki_briefing_v1.txt`)
 
 Konventionen aus dem Boilerplate, bitte beibehalten:
 - Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit
@@ -97,7 +99,7 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
 | S03 | Login | Nach Login je nach `onboarding_status`: kein Profil oder `schnellstart` → S04, `vertiefung` → S05, `abgeschlossen` → S06 |
 | S04 | Onboarding Schnellstart | Pflichtfelder, Logo-Upload optional |
 | S05 | Onboarding Vertiefung | alles freiwillig; Karten «Meine Sprache» und «Mein Look», Buttons «Zurück», «Überspringen», «Profil abschliessen» |
-| S06 | Dashboard | Profilstatus; bei unvollständigem Profil Hinweis «Check wird ungenauer» |
+| S06 | Dashboard | Begrüssung mit Markenname; bei nicht beurteilbaren Kriterien Hinweis mit den konkreten fehlenden Angaben (keine Prozentanzeige) und Link zum ersten Anker; Karten Markenprofil, KI-Briefing, Brand-Check (Hauptaktion); kein «Tipp der Woche» |
 | S07 | Markenprofil bearbeiten | **keine eigene Seite** (Entscheid 8.12.2026): «Markenprofil» führt auf S04 (`onboarding.html`), von dort weiter auf S05 (`vertiefung.html`) |
 | S08 | KI-Briefing | Text aus den Profildaten zusammengesetzt (Vorlage, **keine KI nötig**), Kopieren-Button |
 | S09 | Brand-Check Eingabe | Upload Bild/Karussell, Caption, Plattform Instagram; Fehlerzustand |
@@ -112,8 +114,9 @@ Flow-Regeln:
 - Die KI ändert das Profil nie selbst: Sie schlägt vor, die Person bestätigt.
 - Buttons auf S10: «Post verbessern», «Profil erweitern», «Abschliessen». «Profil erweitern» führt zum
   Bereich des ersten nicht beurteilbaren Kriteriums (sonst auf `/vertiefung.html`), nicht auf ein Overlay.
-- Links zu fehlenden Angaben (`PROFILE_LINKS` in `js/brand-check.js`), genutzt für den Hinweis
-  «Profil unvollständig» auf S09, «Angabe im Profil ergänzen →» und «Profil erweitern» auf S10:
+- Links zu fehlenden Angaben (`PROFILE_PARTS` in `js/profil-links.js`), genutzt für den Hinweis
+  «Profil unvollständig» auf S09, «Angabe im Profil ergänzen →» und «Profil erweitern» auf S10,
+  «Noch leer» auf S08 und den Profilhinweis auf S06:
   A2 → `/vertiefung.html#satz-duelle`, A3 → `#wortwahl`, A4 → `/onboarding.html#werte`,
   A5 → `/vertiefung.html#farben`, A6 → `#bildsprache`.
 - Menüpunkt «Markenprofil» (`js/header.js`) führt auf `/onboarding.html`.
@@ -165,7 +168,8 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
   «Sprachfarbe nach Förster (gewählt in so vielen ihrer 3 Duelle): Rot (emotional) 2, Gelb (intuitiv) 1».
 - `onboarding_status` geht nur vorwärts: `schnellstart` → `vertiefung` (S04 abgeschlossen) → `abgeschlossen`
   (S05 abgeschlossen oder übersprungen). `profile-save.php` mit `abschliessen: "schnellstart"` bzw. `"vertiefung"`.
-- «Nicht beurteilbar», wenn leer: A2 ohne `tonalitaet` und `satz_duell`, A3 ohne `lieblingswort`
+- «Nicht beurteilbar», wenn leer: A2 ohne `tonalitaet` und mit weniger als 3 beantworteten `satz_duell`
+  (`SPRACHFARBE_MIN_DUELLE`, dieselbe Schwelle wie bei der Sprachfarbe), A3 ohne `lieblingswort`
   und `nogo_wort`, A4 ohne `wert`, A5 ohne `farbe`, A6 ohne `bildsprache`. A1 ist dank `ansprache`
   immer beurteilbar.
 
@@ -262,5 +266,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 - Vor der Abgabe: `BRAND_CHECK_DEBUG` in `api/brand-check.php` auf `false` setzen und die Testseite
   löschen (`brandcheck-test.html`, `js/brandcheck-test.js`). Ersetzt durch `brand-check.html`.
   Ebenfalls löschen: `system/test_profile.php` (der Brand-Check nutzt nur noch das eigene Profil aus der Datenbank).
-- Auf dem Server prüfen, dass die alte `protected.html` gelöscht ist (lokal schon zu `dashboard.html` umbenannt).
+- Auf dem Server prüfen, dass die alte `protected.html` und `js/protected.js` gelöscht sind (ersetzt durch
+  `dashboard.html` und `js/dashboard.js`).
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).

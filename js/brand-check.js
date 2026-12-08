@@ -295,21 +295,6 @@ const CRITERIA = {
   B3: "Konkret statt behauptet",
   B4: "Glaubwürdigkeit",
 };
-// Wo man die Angabe für ein Kriterium ergänzt, wenn es «nicht beurteilbar» ist.
-// A1 fehlt: dank Ansprache (Pflichtfeld) immer beurteilbar. Teil B kennt kein «nicht beurteilbar».
-const PROFILE_LINKS = {
-  A2: "/vertiefung.html#satz-duelle", // Satz-Duelle und gleich darunter die Tonalität
-  A3: "/vertiefung.html#wortwahl",
-  A4: "/onboarding.html#werte",
-  A5: "/vertiefung.html#farben",
-  A6: "/vertiefung.html#bildsprache",
-};
-
-/** Link zum ersten Kriterium der Liste, das einen Bereich im Profil hat. Sonst die Vertiefung. */
-function profileLinkFor(codes) {
-  const code = codes.find((c) => PROFILE_LINKS[c]);
-  return code ? PROFILE_LINKS[code] : "/vertiefung.html";
-}
 
 const VERDICTS = {
   gruen: "Passt",
@@ -525,12 +510,6 @@ function showProfileCard(title, text, linkText) {
   document.getElementById("profilText").textContent = text;
   document.getElementById("profilLink").textContent = linkText;
   showState("profil");
-}
-
-/** «Tonalität, Farben und Bildsprache»: Liste mit «und» vor dem letzten Eintrag. */
-function joinWithUnd(items) {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
 }
 
 /** Hinweis «Profil unvollständig» oben in der Eingabe-Karte, wenn Kriterien nicht beurteilbar sind. */

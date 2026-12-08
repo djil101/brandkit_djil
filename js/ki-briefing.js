@@ -3,15 +3,7 @@
 // (api/briefing-get.php, ohne KI). Diese Datei zeigt ihn an, füllt die Übersicht
 // «Daraus besteht dein Briefing» und kümmert sich um Kopieren und Herunterladen.
 
-// Namen der Kriterien, die ohne Angaben «nicht beurteilbar» sind, und wo man die Angabe ergänzt.
-// Gleiche Zuordnung wie PROFILE_LINKS in brand-check.js, dort bei Änderungen mitführen.
-const MISSING_PARTS = {
-  A2: { name: "Tonalität", link: "/vertiefung.html#satz-duelle" },
-  A3: { name: "Wortwahl", link: "/vertiefung.html#wortwahl" },
-  A4: { name: "Werte", link: "/onboarding.html#werte" },
-  A5: { name: "Farben", link: "/vertiefung.html#farben" },
-  A6: { name: "Bildsprache", link: "/vertiefung.html#bildsprache" },
-};
+// Namen und Links der fehlenden Profilangaben kommen aus profil-links.js.
 
 const briefingText = document.getElementById("briefingText");
 const copyStatus = document.getElementById("copyStatus");
@@ -55,12 +47,6 @@ document.getElementById("downloadBtn").addEventListener("click", () => {
 
 // ---------- Übersicht «Daraus besteht dein Briefing» ----------
 
-/** «Farben und Bildsprache» bzw. «Werte, Farben und Bildsprache». */
-function joinWithUnd(items) {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} und ${items[items.length - 1]}`;
-}
-
 function chip(text) {
   const li = document.createElement("li");
   li.className = "kb-chip";
@@ -97,12 +83,11 @@ function renderParts(profile) {
   colorList.hidden = farben.length === 0;
 
   // «Noch leer: Farben und Bildsprache. Ergänzen» mit Link zum ersten fehlenden Bereich
-  const missing = (profile.nicht_beurteilbar || []).filter((code) => MISSING_PARTS[code]);
+  const missing = profilePartCodes(profile.nicht_beurteilbar || []);
   const missingEl = document.getElementById("partMissing");
   if (missing.length > 0) {
-    document.getElementById("partMissingText").textContent =
-      `Noch leer: ${joinWithUnd(missing.map((code) => MISSING_PARTS[code].name))}.`;
-    document.getElementById("partMissingLink").href = MISSING_PARTS[missing[0]].link;
+    document.getElementById("partMissingText").textContent = `Noch leer: ${profilePartNames(missing)}.`;
+    document.getElementById("partMissingLink").href = profileLinkFor(missing);
   }
   missingEl.hidden = missing.length === 0;
 }

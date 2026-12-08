@@ -405,6 +405,19 @@ function finalize_brand_check_result(array $result, array $entries, string $capt
     ];
 }
 
+/**
+ * Zählt ein Profilfeld für die Beurteilbarkeit? Normal: sobald es einen Wert hat.
+ * Ausnahme satz_duell: erst ab SPRACHFARBE_MIN_DUELLE beantworteten Duellen, dieselbe Schwelle wie bei der
+ * Sprachfarbe. Sonst stünde im Prompt «Sprachfarbe: keine Angabe», A2 gälte aber als beurteilbar.
+ */
+function profile_field_filled(array $values, string $key): bool
+{
+    if ($key === 'satz_duell') {
+        return count($values[$key] ?? []) >= SPRACHFARBE_MIN_DUELLE;
+    }
+    return !empty($values[$key]);
+}
+
 /** Kriterien (z. B. 'A5'), bei denen alle nötigen Profilfelder leer sind: «nicht beurteilbar». */
 function unrateable_criteria(array $values): array
 {
@@ -412,7 +425,7 @@ function unrateable_criteria(array $values): array
     foreach (CRITERION_PROFILE_FIELDS as $criterion => $fields) {
         $allEmpty = true;
         foreach ($fields as $key) {
-            if (!empty($values[$key])) {
+            if (profile_field_filled($values, $key)) {
                 $allEmpty = false;
             }
         }

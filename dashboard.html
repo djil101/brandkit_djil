@@ -9,18 +9,77 @@
   <body>
     <header id="site-header" data-variant="app"></header>
 
-    <main class="container">
-      <h1>Dashboard</h1>
+    <!-- Dashboard (S06), Gestaltung nach Figma-Frame «S06 Dashboard», ohne Prozentanzeige und ohne
+         «Tipp der Woche». dashboard.js lädt das Profil (profile-get.php) und füllt Begrüssung und Hinweis. -->
+    <main class="container db-page">
+      <h1 id="greeting">Hallo</h1>
+      <p class="text-muted">Was möchtest du heute machen?</p>
 
-      <div class="card">
-        <h2>Willkommen, <span id="userEmail"></span>!</h2>
-        <p class="text-muted">Deine Benutzer-ID: <span id="userId"></span></p>
+      <p id="loading" class="text-muted" aria-live="polite">Dein Profil wird geladen …</p>
+
+      <div id="loadError" class="bc-alert bc-alert-error" role="alert" hidden>
+        <span class="bc-alert-icon" aria-hidden="true">!</span>
+        <div>
+          <p class="bc-alert-title">Dein Profil konnte nicht geladen werden</p>
+          <p class="bc-alert-text">Lade die Seite neu. Wenn es wieder nicht klappt, versuch es später nochmals.</p>
+        </div>
+      </div>
+
+      <!-- Kein Profil oder Schnellstart nicht abgeschlossen. Titel setzt dashboard.js. -->
+      <div id="profilCard" class="card bc-card bc-narrow-sm db-profil" hidden>
+        <h2 id="profilTitle"></h2>
+        <p class="text-muted">Brand-Check und KI-Briefing brauchen zuerst die Angaben aus dem Schnellstart.</p>
+        <a id="profilLink" href="/onboarding.html" class="btn btn-primary"></a>
+      </div>
+
+      <div id="dashboardContent" hidden>
+        <!-- Profilhinweis: nur wenn Kriterien nicht beurteilbar sind. Konkrete Angaben statt Prozent. -->
+        <div id="profilHinweis" class="bc-alert bc-alert-info db-hint" hidden>
+          <span class="bc-alert-icon" aria-hidden="true">i</span>
+          <div>
+            <p class="bc-alert-title">
+              Dein Brand-Check wird ungenauer, solange diese Angaben fehlen: <span id="profilHinweisNamen"></span>.
+            </p>
+            <p class="bc-alert-text">
+              Prüfen kannst du trotzdem. <a id="profilHinweisLink" href="/vertiefung.html">Profil ergänzen</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="db-cards">
+          <section class="card bc-card db-card" aria-labelledby="cardProfil">
+            <h2 id="cardProfil" class="db-card-title">Markenprofil</h2>
+            <p id="profilStatus" class="text-muted"></p>
+            <div class="db-card-actions">
+              <a href="/onboarding.html" class="btn btn-secondary">Bearbeiten</a>
+              <a href="/vertiefung.html" class="bc-link-btn">Vertiefen</a>
+            </div>
+          </section>
+
+          <section class="card bc-card db-card" aria-labelledby="cardBriefing">
+            <h2 id="cardBriefing" class="db-card-title">KI-Briefing</h2>
+            <p class="text-muted">Kopiere dein Briefing in ChatGPT, Claude oder Gemini, bevor du einen Post erstellen lässt.</p>
+            <div class="db-card-actions">
+              <a href="/ki-briefing.html" class="btn btn-secondary">Briefing öffnen</a>
+            </div>
+          </section>
+
+          <!-- Hauptaktion: lila Rahmen und primärer Button -->
+          <section class="card bc-card db-card db-card-main" aria-labelledby="cardCheck">
+            <h2 id="cardCheck" class="db-card-title">Brand-Check</h2>
+            <p class="text-muted">Prüfe einen Post, bevor du ihn veröffentlichst: Passt er zu deiner Marke?</p>
+            <div class="db-card-actions">
+              <a href="/brand-check.html" class="btn btn-primary">Neuen Post prüfen</a>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
 
     <script src="/js/auth.js"></script>
     <script src="/js/header.js"></script>
-    <script src="/js/protected.js"></script>
+    <script src="/js/profil-links.js"></script>
+    <script src="/js/dashboard.js"></script>
     <script src="/js/logout.js"></script>
   </body>
 </html>

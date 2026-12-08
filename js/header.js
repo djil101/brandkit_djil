@@ -25,8 +25,11 @@ const publicNav = `
     <a class="logo" href="/">brandkit</a>
     <nav class="site-nav" aria-label="Hauptnavigation">
       <ul>
+        <li><a href="/#so-funktionierts">So funktioniert’s</a></li>
+        <li><a href="/#fuer-wen">Für wen?</a></li>
         <li><a href="/login.html">Anmelden</a></li>
-        <li><a href="/register.html">Registrieren</a></li>
+        <!-- Alle Buttons zum Registrieren heissen «Marke erfassen» (Hero, Abschluss, Menü) -->
+        <li><a class="btn btn-primary nav-cta" href="/register.html">Marke erfassen <span aria-hidden="true">→</span></a></li>
       </ul>
     </nav>
   </div>

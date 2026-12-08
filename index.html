@@ -28,7 +28,7 @@
 
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="/register.html">
-                Meine Marke erfassen <span class="btn-arrow" aria-hidden="true">→</span>
+                Marke erfassen <span class="btn-arrow" aria-hidden="true">→</span>
               </a>
               <a class="btn btn-light btn-lg" href="#so-funktionierts">
                 So funktioniert’s <span class="btn-arrow" aria-hidden="true">→</span>
@@ -85,12 +85,208 @@
         </div>
       </section>
 
-      <!-- Sprungziel für «So funktioniert’s». Platzhalter: Inhalt gemäss Figma folgt im nächsten Schritt -->
-      <section id="so-funktionierts" class="container landing-section">
-        <h2>So funktioniert’s</h2>
-        <p class="text-muted">Dieser Abschnitt folgt in einem nächsten Schritt.</p>
+      <!-- Abschnitt 2: Problem (Figma «02 · Problem · KI ohne Markenverständnis») -->
+      <section class="lp-section lp-problem" aria-labelledby="problemTitle">
+        <div class="lp-inner">
+          <p class="lp-overline lp-overline-light">Kennst du das?</p>
+          <h2 id="problemTitle" class="lp-title">
+            Wenn KI klingt wie alle anderen,
+            <span class="lp-title-line">bleibt deine Marke auf der Strecke.</span>
+          </h2>
+          <p class="lp-lead">Mit Brandkit gibst du deiner KI klare Leitplanken und behältst selbst die Kontrolle über deine Marke.</p>
+
+          <!-- Die Nummern 01 bis 03 sind nur Gestaltung (aria-hidden), die Liste zählt selbst -->
+          <ol class="lp-tiles">
+            <li class="lp-tile"><span class="lp-tile-nr" aria-hidden="true">01</span>KI-Texte klingen austauschbar.</li>
+            <li class="lp-tile"><span class="lp-tile-nr" aria-hidden="true">02</span>Die Bilder passen nicht zu deiner Marke.</li>
+            <li class="lp-tile"><span class="lp-tile-nr" aria-hidden="true">03</span>Du erklärst deinen Stil immer wieder neu.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Abschnitt 3: Vier Schritte (Figma «03 · Vier Schritte»). Sprungziel für «So funktioniert’s».
+           Zickzack: Die Karten 2 und 4 sind per CSS nach unten versetzt. Die gestrichelte Linie aus Figma
+           fehlt bewusst, weil sie nur mit festen Positionen funktioniert. -->
+      <section id="so-funktionierts" class="lp-section" aria-labelledby="stepsTitle">
+        <div class="lp-inner">
+          <p class="lp-overline">So funktioniert Brandkit</p>
+          <h2 id="stepsTitle" class="lp-title">
+            Vom Markenprofil zum Content,
+            <span class="hero-title-accent">der wirklich zu dir passt.</span>
+          </h2>
+          <p class="lp-lead">Du brauchst kein fertiges Branding. Starte mit wenigen Angaben und ergänze dein Profil, wann immer du möchtest.</p>
+
+          <ol class="lp-steps">
+            <li class="lp-step lp-step-tint">
+              <div class="lp-step-head">
+                <span class="lp-step-icon"><img src="/img/landing/icon-profil.svg" width="25" height="25" alt="" /></span>
+                <span class="lp-step-nr" aria-hidden="true">01</span>
+              </div>
+              <h3 class="lp-step-title">Markenprofil aufbauen</h3>
+              <p class="lp-step-text">Halte fest, was deine Marke einzigartig macht. Von deiner Zielgruppe über die Tonalität bis zur Bildsprache.</p>
+              <div class="lp-step-box">
+                <p class="lp-box-label">Dein Markenprofil</p>
+                <ul class="lp-chips">
+                  <li>Zielgruppe</li>
+                  <li>Tonalität</li>
+                  <li>Bildsprache</li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="lp-step">
+              <div class="lp-step-head">
+                <span class="lp-step-icon"><img src="/img/landing/icon-briefing.svg" width="28" height="28" alt="" /></span>
+                <span class="lp-step-nr" aria-hidden="true">02</span>
+              </div>
+              <h3 class="lp-step-title">KI richtig briefen</h3>
+              <p class="lp-step-text">Verwandle dein Markenprofil in ein individuelles Briefing für KIs wie ChatGPT, Claude oder Gemini.</p>
+              <!-- Echter Anfang des Briefings (system/prompts/ki_briefing_v1.txt). «Kopieren» ist nur Abbildung. -->
+              <div class="lp-step-box lp-step-box-tint">
+                <p class="lp-box-label">Dein KI-Briefing</p>
+                <p class="lp-box-text">«Du hilfst mir, Instagram-Posts für meine Marke zu erstellen …»</p>
+                <span class="lp-fake-btn" aria-hidden="true">Kopieren</span>
+              </div>
+            </li>
+
+            <li class="lp-step">
+              <div class="lp-step-head">
+                <span class="lp-step-icon"><img src="/img/landing/icon-check.svg" width="24" height="24" alt="" /></span>
+                <span class="lp-step-nr" aria-hidden="true">03</span>
+              </div>
+              <h3 class="lp-step-title">Instagram-Post prüfen</h3>
+              <p class="lp-step-text">Lade Bild und Caption hoch und erfahre, wie gut dein Beitrag zu deiner Marke passt.</p>
+              <div class="lp-step-post">
+                <span class="lp-post-image" aria-hidden="true"></span>
+                <div class="lp-step-box lp-step-box-tint">
+                  <p class="lp-box-label">Caption</p>
+                  <p class="lp-box-text">«Heute gibt es etwas Neues …»</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="lp-step lp-step-tint">
+              <div class="lp-step-head">
+                <span class="lp-step-icon"><img src="/img/landing/icon-verbessern.svg" width="24" height="28" alt="" /></span>
+                <span class="lp-step-nr" aria-hidden="true">04</span>
+              </div>
+              <h3 class="lp-step-title">Verbesserungen umsetzen</h3>
+              <p class="lp-step-text">Kopiere den Verbesserungsprompt in deine KI und ergänze fehlende Angaben im Profil, damit der nächste Check genauer wird.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Abschnitt 4: Ein Blick ins Tool (Figma «04 · Echtes Beispiel»). Kein Bild: Die Zeilen nutzen
+           dieselben Klassen wie das Prüfergebnis im Brand-Check (bc-row, verdict-…), so sieht es aus wie im Tool. -->
+      <section class="lp-section lp-tool" aria-labelledby="toolTitle">
+        <div class="lp-inner">
+          <p class="lp-overline">Ein Blick ins Tool</p>
+          <h2 id="toolTitle" class="lp-title">
+            Du siehst nicht nur eine Ampel.
+            <span class="hero-title-accent">Du verstehst auch, warum.</span>
+          </h2>
+          <p class="lp-lead">Hier ein Beispiel: Der Brand-Check beurteilt den Instagram-Post anhand deiner Markenregeln und erklärt seine Einschätzung.</p>
+
+          <div class="lp-tool-grid" role="group" aria-label="Beispiel eines Prüfergebnisses">
+            <div class="lp-tool-post">
+              <h3 class="lp-box-label">Dein Instagram-Post</h3>
+              <span class="lp-post-image lp-post-image-lg" aria-hidden="true"></span>
+              <p class="lp-box-text">Bild und Caption</p>
+            </div>
+
+            <div class="lp-tool-result">
+              <h3 class="lp-box-label">A · Markenkonsistenz</h3>
+              <ul class="bc-rows">
+                <li class="bc-row verdict-gruen">
+                  <span class="bc-dot" aria-hidden="true"></span>
+                  <div class="bc-row-body">
+                    <div class="bc-row-head">
+                      <h4 class="bc-row-title">A2 Tonalität</h4>
+                      <span class="bc-badge">Passt</span>
+                    </div>
+                    <p class="bc-row-text">Herzlich und direkt, wie in deinem Profil.</p>
+                  </div>
+                </li>
+                <li class="bc-row verdict-gelb">
+                  <span class="bc-dot" aria-hidden="true"></span>
+                  <div class="bc-row-body">
+                    <div class="bc-row-head">
+                      <h4 class="bc-row-title">A6 Bildsprache</h4>
+                      <span class="bc-badge">Teilweise</span>
+                    </div>
+                    <p class="bc-row-text">Das Bild wirkt gestellt. Dein Profil nennt «echte Menschen»: Ein Moment aus dem Alltag passt besser.</p>
+                  </div>
+                </li>
+                <li class="bc-row verdict-nicht_beurteilbar">
+                  <span class="bc-dot" aria-hidden="true"></span>
+                  <div class="bc-row-body">
+                    <div class="bc-row-head">
+                      <h4 class="bc-row-title">A5 Farben</h4>
+                      <span class="bc-badge">Nicht beurteilbar</span>
+                    </div>
+                    <p class="bc-row-text">Im Profil fehlen Farbangaben.</p>
+                  </div>
+                </li>
+              </ul>
+
+              <!-- Teil B wie im Tool zurückhaltend: gestrichelter Rahmen, ohne Urteil und Farben -->
+              <div class="lp-tool-b">
+                <h3 class="lp-box-label">B · Zweite Meinung zur Contentqualität</h3>
+                <ul class="bc-rows">
+                  <li class="bc-row bc-row-plain">
+                    <h4 class="bc-row-title">Konkret statt behauptet</h4>
+                    <p class="bc-row-text">Ein Detail zum Shooting würde den Post greifbarer machen.</p>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="lp-lead lp-after">Zusätzlich erhältst du Hinweise zur Qualität deines Posts und einen Verbesserungsprompt.</p>
+        </div>
+      </section>
+
+      <!-- Abschnitt 5: Zielgruppe und Vertrauen (Figma «05 · Zielgruppe und Vertrauen»). Sprungziel für «Für wen?».
+           Die zwei Kreise rechts sind Dekoration aus CSS (::before, ::after). -->
+      <section id="fuer-wen" class="lp-section lp-audience" aria-labelledby="audienceTitle">
+        <div class="lp-inner">
+          <p class="lp-overline">Für Selbstständige und kleine Unternehmen</p>
+          <h2 id="audienceTitle" class="lp-title">
+            Deine Marke soll erkennbar bleiben.
+            <span class="hero-title-accent">Auch wenn KI mitmischt.</span>
+          </h2>
+          <p class="lp-lead lp-audience-lead">
+            Brandkit unterstützt dich dabei, mit KI Instagram-Content zu erstellen, ohne den Wiedererkennungswert deiner Marke zu verlieren.
+          </p>
+          <ul class="lp-promises">
+            <li>Du behältst die Kontrolle: Brandkit prüft und gibt Hinweise. Was du änderst, entscheidest du.</li>
+            <li>Deine Bilder werden nur für die Prüfung verwendet und nicht gespeichert.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Abschnitt 6: Abschluss-Aufruf (Figma «06 · Abschluss CTA»). Der Schriftzug rechts ist Dekoration. -->
+      <section class="lp-section lp-cta" aria-labelledby="ctaTitle">
+        <div class="lp-inner lp-cta-inner">
+          <div>
+            <h2 id="ctaTitle" class="lp-title">Bereit für KI-Content mit Charakter?</h2>
+            <p class="lp-lead">Erstelle dein Markenprofil und finde heraus, wie gut dein Instagram-Content zu deiner Marke passt.</p>
+            <a class="btn btn-light btn-lg" href="/register.html">
+              Marke erfassen <span class="btn-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+          <p class="lp-cta-logo" aria-hidden="true">brandkit</p>
+        </div>
       </section>
     </main>
+
+    <!-- Footer nur mit Text: Seiten wie Impressum und Datenschutz gibt es (noch) nicht -->
+    <footer class="lp-footer">
+      <div class="lp-inner">
+        <p>Brandkit · Ein Studienprojekt an der FH Graubünden, 2026</p>
+      </div>
+    </footer>
 
     <script src="/js/header.js"></script>
   </body>

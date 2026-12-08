@@ -16,6 +16,8 @@
   --color-border: #e2d7ef;
   --color-text-soft: #574778; /* Einleitungstext auf der Landingpage (Figma) */
   --color-primary-soft: #f0e4ff; /* Hintergrund Badge auf der Landingpage (Figma) */
+  --color-primary-light: #8458e0; /* hellstes Lila im Verlauf: Weiss darauf noch 4,7:1 (WCAG AA) */
+  --color-step-shadow: #e7ddf3; /* versetzter Schatten der Schritt-Karten (Figma) */
   --color-ok-bg: #d9f3ea;
   --color-ok-text: #2a7659; /* Passt */
   --color-warn-bg: #fff1d6;
@@ -160,6 +162,17 @@ h1[tabindex="-1"]:focus {
 .site-nav a[aria-current="page"] {
   background: var(--color-surface-tint);
   color: var(--color-primary);
+}
+
+/* «Marke erfassen» im öffentlichen Menü: bleibt ein lila Button, auch beim Hover und auf register.html */
+.site-nav a.nav-cta,
+.site-nav a.nav-cta[aria-current="page"] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.site-nav a.nav-cta:hover {
+  background: var(--color-primary-dark);
 }
 
 /* ---------- Buttons ---------- */
@@ -432,11 +445,6 @@ select:focus {
   margin-right: 8px;
 }
 
-.landing-section {
-  padding-top: 64px;
-  padding-bottom: 64px;
-}
-
 /* Tablet: Illustration unter den Text */
 @media (max-width: 1100px) {
   .hero-inner {
@@ -462,6 +470,477 @@ select:focus {
 
   .hero-lead {
     margin-bottom: var(--space-4);
+  }
+}
+
+/* ----- Landingpage: Abschnitte unter dem Hero ----- */
+/* Präfix lp- = Landingpage. Vorlage: Figma «S01 · Landingpage Brandkit V4», ohne feste Positionen umgesetzt. */
+
+.lp-section {
+  padding: 72px 0 96px;
+}
+
+/* Gleiche Breite und Ränder wie der Hero */
+.lp-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 5.3vw, 77px);
+}
+
+/* Overline: kleines Label in Grossbuchstaben über dem Titel, wie .hero-badge (mindestens 12 px) */
+.lp-overline {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+/* Auf lila Hintergrund: weisse Pille, lila Schrift */
+.lp-overline-light {
+  background: var(--color-surface);
+}
+
+.lp-title {
+  max-width: 900px;
+  margin-bottom: 28px;
+  font-weight: 900;
+  font-size: clamp(2rem, 3.4vw, 3rem); /* mobil 32 px, Desktop 48 px */
+  line-height: 1.2;
+}
+
+/* Zweite Zeile des Titels in derselben Farbe, aber auf eigener Zeile */
+.lp-title-line {
+  display: block;
+}
+
+.lp-lead {
+  max-width: 1000px;
+  margin-bottom: 48px;
+  color: var(--color-text-muted);
+  font-size: 18px;
+}
+
+/* --- «Kennst du das?» und Abschluss-Aufruf: lila Verlauf, Text weiss --- */
+.lp-problem,
+.lp-cta {
+  padding-bottom: 72px;
+  background: linear-gradient(20deg, var(--color-primary-dark), var(--color-primary) 55%, var(--color-primary-light));
+  color: var(--color-surface);
+}
+
+.lp-problem .lp-lead,
+.lp-cta .lp-lead {
+  color: var(--color-surface);
+}
+
+.lp-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.lp-tile-nr {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 53px;
+  height: 53px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 900;
+}
+
+/* --- «So funktioniert’s»: vier Karten im Zickzack --- */
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 130px;
+  margin: 0;
+  padding: 0 0 145px; /* Platz für die nach unten versetzten Karten 2 und 4 */
+  list-style: none;
+}
+
+/* translate verschiebt nur die Darstellung, nicht das Raster: So überlappen sich die Spalten wie in Figma */
+.lp-step:nth-child(even) {
+  transform: translateY(145px);
+}
+
+.lp-step {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow: 7px 8px 0 var(--color-step-shadow);
+}
+
+.lp-step-tint {
+  background: var(--color-primary-soft);
+}
+
+.lp-step-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.lp-step-icon {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+}
+
+.lp-step-tint .lp-step-icon {
+  background: var(--color-surface);
+}
+
+.lp-step-nr {
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 53px;
+  line-height: 1;
+}
+
+.lp-step-title {
+  margin-bottom: 14px;
+  font-size: clamp(1.375rem, 2vw, 1.75rem); /* mobil 22 px, Desktop 28 px */
+}
+
+.lp-step-text {
+  color: var(--color-text-soft);
+  font-size: 17px;
+}
+
+/* Mini-Kasten unten in der Karte (Abbildung des Tools) */
+.lp-step-box {
+  margin-top: auto;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.lp-step-box-tint {
+  background: var(--color-surface-tint);
+}
+
+.lp-box-label {
+  margin-bottom: 8px;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.lp-box-text {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 15px;
+}
+
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-chips li {
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* «Kopieren» ist nur abgebildet, kein echter Button */
+.lp-fake-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+/* Schritt 3: Bildfläche und Caption nebeneinander */
+.lp-step-post {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.lp-step-post .lp-step-box {
+  margin-top: 0;
+}
+
+/* Bildfläche: Verlauf Pink → Lila mit weissem Kreis (Dekoration) */
+.lp-post-image {
+  display: grid;
+  place-items: center;
+  min-height: 116px;
+  border-radius: 12px;
+  background: linear-gradient(200deg, var(--color-primary-light), var(--color-accent));
+}
+
+.lp-post-image::after {
+  content: "";
+  width: 71px;
+  height: 71px;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+/* --- «Ein Blick ins Tool»: Post links, Ergebnis rechts --- */
+.lp-tool-grid {
+  display: grid;
+  grid-template-columns: 386px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.lp-tool-post,
+.lp-tool-result {
+  padding: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+}
+
+.lp-tool-post {
+  background: var(--color-surface-tint);
+}
+
+.lp-tool-result {
+  background: var(--color-surface);
+}
+
+/* Die Labels sind hier h3, sollen aber wie die kleinen Labels aussehen */
+.lp-tool-grid h3.lp-box-label {
+  margin-bottom: 16px;
+}
+
+.lp-post-image-lg {
+  min-height: 171px;
+  margin-bottom: var(--space-3);
+}
+
+.lp-post-image-lg::after {
+  width: 94px;
+  height: 94px;
+}
+
+/* Teil B wie im Tool: gestrichelter Rahmen statt Ampelfarben */
+.lp-tool-b {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.lp-after {
+  margin: 32px 0 0;
+}
+
+/* --- «Für wen»: getönter Hintergrund, zwei Kreise als Dekoration rechts --- */
+.lp-audience {
+  position: relative;
+  overflow: hidden; /* Kreise nicht über den Rand hinaus */
+  background: var(--color-surface-tint);
+}
+
+.lp-audience::before,
+.lp-audience::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.lp-audience::before {
+  top: 20px;
+  right: 12px;
+  width: 333px;
+  height: 333px;
+  background: linear-gradient(200deg, var(--color-primary-soft), var(--color-primary-light) 45%, var(--color-accent));
+  opacity: 0.6;
+}
+
+.lp-audience::after {
+  top: 166px;
+  right: 55px;
+  width: 160px;
+  height: 160px;
+  background: var(--color-accent);
+  opacity: 0.35;
+}
+
+/* Text vor den Kreisen und nicht darunter */
+.lp-audience .lp-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-audience .lp-title,
+.lp-audience-lead,
+.lp-promises {
+  max-width: 970px;
+}
+
+.lp-audience-lead {
+  margin-bottom: 24px;
+  color: var(--color-text-soft);
+}
+
+/* Zwei Zusagen mit Häkchen */
+.lp-promises {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-soft);
+}
+
+.lp-promises li {
+  display: flex;
+  gap: 12px;
+}
+
+.lp-promises li + li {
+  margin-top: 12px;
+}
+
+.lp-promises li::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* --- Abschluss-Aufruf: Text links, Schriftzug rechts unten --- */
+.lp-cta {
+  padding-top: 64px;
+  padding-bottom: 48px;
+}
+
+.lp-cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.lp-cta .lp-lead {
+  margin-bottom: 40px;
+}
+
+.lp-cta-logo {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 2rem;
+}
+
+/* --- Footer --- */
+.lp-footer {
+  padding: 24px 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.lp-footer p {
+  margin: 0;
+}
+
+/* Unter 1400 px lägen die Kreise hinter dem Text (zu wenig Kontrast): nur auf breiten Bildschirmen zeigen */
+@media (max-width: 1399px) {
+  .lp-audience::before,
+  .lp-audience::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .lp-tiles,
+  .lp-steps,
+  .lp-tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+
+  /* Untereinander: kein Zickzack */
+  .lp-steps {
+    gap: 32px;
+    padding-bottom: 0;
+  }
+
+  .lp-step:nth-child(even) {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .lp-section {
+    padding: 56px 0 64px;
+  }
+
+  .lp-step-post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Schriftzug ausblenden, das Logo steht schon in der Kopfzeile */
+  .lp-cta-logo {
+    display: none;
+  }
+
+  .lp-step,
+  .lp-tool-post,
+  .lp-tool-result {
+    padding: 20px;
   }
 }
 

@@ -94,7 +94,7 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
 
 | Nr. | Screen | Hinweise |
 |---|---|---|
-| S01 | Landingpage | Gestaltung gemäss Figma «Landingpage V4» |
+| S01 | Landingpage | Gestaltung gemäss Figma «Landingpage V4» (Hero, «Kennst du das?», «So funktioniert’s», «Ein Blick ins Tool» mit den echten `bc-row`-Klassen, «Für wen», Abschluss-Aufruf, Footer ohne Impressum-Links). Alle Buttons zum Registrieren heissen «Marke erfassen» (Hero, Abschluss, öffentliches Menü in `header.js`) |
 | S02 | Registrieren | aus dem Boilerplate |
 | S03 | Login | Nach Login je nach `onboarding_status`: kein Profil oder `schnellstart` → S04, `vertiefung` → S05, `abgeschlossen` → S06 |
 | S04 | Onboarding Schnellstart | Pflichtfelder, Logo-Upload optional |

@@ -74,43 +74,42 @@ function profile_values(array $entries): array
 
 // ---------- Sprachfarbe (Förster) aus den Satz-Duellen ----------
 
+// Jede Farbe kommt in genau 3 der 6 Duelle vor (jede gegen jede). Die Zahl hinter der Farbe sagt,
+// in wie vielen davon sie gewählt wurde. Erst ab 3 beantworteten Duellen gibt es eine Sprachfarbe.
+const SPRACHFARBE_MIN_DUELLE = 3;
+// Bezeichnung im Profiltext für den Prompt. In der Vorlage ki_briefing_v1.txt steht derselbe Text.
+const SPRACHFARBE_LABEL = 'Sprachfarbe nach Förster (gewählt in so vielen ihrer 3 Duelle)';
+
 /**
- * Häufigste Farbe(n) aus den Duellen, z. B. ['rot'] oder bei Gleichstand ['rot', 'gelb'].
- * Reihenfolge bei Gleichstand wie in SPRACHFARBEN (rot, blau, gruen, gelb). Keine Duelle: [].
+ * Wie oft jede Farbe gewählt wurde, häufigste zuerst, z. B. ['rot' => 2, 'gelb' => 1].
+ * Nur Farben, die mindestens einmal gewählt wurden. Gleich häufige in der Reihenfolge von
+ * SPRACHFARBEN (rot, blau, gruen, gelb), weil arsort() seit PHP 8 die Reihenfolge beibehält.
+ * Weniger als SPRACHFARBE_MIN_DUELLE beantwortete Duelle: [].
  */
 function sprachfarben(array $duelChoices): array
 {
-    $counts = array_count_values(array_values($duelChoices));
-    if ($counts === []) {
+    if (count($duelChoices) < SPRACHFARBE_MIN_DUELLE) {
         return [];
     }
-    $max = max($counts);
-    $top = [];
+    $counts = [];
     foreach (array_keys(SPRACHFARBEN) as $color) {
-        if (($counts[$color] ?? 0) === $max) {
-            $top[] = $color;
+        $n = count(array_keys($duelChoices, $color, true));
+        if ($n > 0) {
+            $counts[$color] = $n;
         }
     }
-    return $top;
+    arsort($counts); // häufigste zuerst
+    return $counts;
 }
 
-/** «Rot (emotional)» oder bei Gleichstand «Rot (emotional), mit Gelb (intuitiv)». Keine Duelle: ''. */
+/** «Rot (emotional) 2, Gelb (intuitiv) 1». Unter 3 beantworteten Duellen: ''. */
 function sprachfarbe_text(array $duelChoices): string
 {
-    $names = array_map(
-        fn($color) => SPRACHFARBEN[$color]['name'] . ' (' . SPRACHFARBEN[$color]['beschreibung'] . ')',
-        sprachfarben($duelChoices)
-    );
-    if ($names === []) {
-        return '';
+    $parts = [];
+    foreach (sprachfarben($duelChoices) as $color => $n) {
+        $parts[] = SPRACHFARBEN[$color]['name'] . ' (' . SPRACHFARBEN[$color]['beschreibung'] . ') ' . $n;
     }
-    $first = array_shift($names);
-    if ($names === []) {
-        return $first;
-    }
-    // Mehrere gleich häufig: «X, mit Y» bzw. «X, mit Y und Z»
-    $last = array_pop($names);
-    return $first . ', mit ' . ($names ? implode(', ', $names) . ' und ' : '') . $last;
+    return implode(', ', $parts);
 }
 
 /** Die gewählten Sätze der Duelle in der Ansprache des Profils ('Du' oder 'Sie'). */
@@ -146,9 +145,9 @@ function format_profile_for_prompt(array $entries): string
         if (empty($values[$key])) {
             $lines[] = $field['label'] . ': keine Angabe';
         } elseif ($key === 'satz_duell') {
-            // «Sprachfarbe nach Förster: Rot (emotional), mit Gelb (intuitiv)»
+            // «Sprachfarbe nach Förster (gewählt in so vielen ihrer 3 Duelle): Rot (emotional) 2, Gelb (intuitiv) 1»
             $text    = sprachfarbe_text($values[$key]);
-            $lines[] = $field['label'] . ': ' . ($text === '' ? 'keine Angabe' : $text);
+            $lines[] = SPRACHFARBE_LABEL . ': ' . ($text === '' ? 'keine Angabe' : $text);
         } else {
             $lines[] = $field['label'] . ': ' . implode(', ', $values[$key]);
         }

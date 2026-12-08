@@ -159,8 +159,10 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
   inhaltlich dasselbe. Die Sätze stehen in `SATZ_DUELLE` (`system/profile_fields.php`) in Du- und Sie-Fassung,
   gespeichert wird nur die gewählte Farbe. Angezeigt und im verbesserten Prompt verwendet wird der Satz
   in der aktuellen Ansprache.
-- Sprachfarbe = häufigste Farbe der Duelle, bei Gleichstand alle gleich häufigen (`sprachfarbe_text()` in
-  `brand_check.php`). Im Profiltext für den Prompt: «Sprachfarbe nach Förster: Rot (emotional), mit Gelb (intuitiv)».
+- Sprachfarbe = alle gewählten Farben mit Anzahl, häufigste zuerst (jede Farbe kommt in 3 Duellen vor).
+  Erst ab 3 beantworteten Duellen, sonst keine Sprachfarbe (`sprachfarbe_text()` in `brand_check.php`).
+  Im Profiltext für den Prompt und im KI-Briefing:
+  «Sprachfarbe nach Förster (gewählt in so vielen ihrer 3 Duelle): Rot (emotional) 2, Gelb (intuitiv) 1».
 - `onboarding_status` geht nur vorwärts: `schnellstart` → `vertiefung` (S04 abgeschlossen) → `abgeschlossen`
   (S05 abgeschlossen oder übersprungen). `profile-save.php` mit `abschliessen: "schnellstart"` bzw. `"vertiefung"`.
 - «Nicht beurteilbar», wenn leer: A2 ohne `tonalitaet` und `satz_duell`, A3 ohne `lieblingswort`

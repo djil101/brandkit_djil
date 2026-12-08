@@ -63,7 +63,7 @@ function profile_entries(PDO $pdo, int $profileId): array
  *   fehlende_profilangaben  die dafür fehlenden field_keys
  *   check_bereit            true = der Brand-Check darf laufen
  *   satz_duelle             die 6 Duelle mit Sätzen in der Ansprache des Profils (für S05)
- *   sprachfarbe             z. B. «Rot (emotional), mit Gelb (intuitiv)», '' ohne Duelle
+ *   sprachfarbe             z. B. «Rot (emotional) 2, Gelb (intuitiv) 1», '' unter 3 beantworteten Duellen
  */
 function profile_summary(array $profile, array $entries): array
 {

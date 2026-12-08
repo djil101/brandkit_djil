@@ -12,8 +12,8 @@ const KI_BRIEFING_FILE = __DIR__ . '/prompts/ki_briefing_v1.txt';
 /**
  * Füllt die Briefing-Vorlage mit den Profilwerten.
  * $values hat die Form von profile_values(): ['wert' => ['herzlich', 'ehrlich'], 'satz_duell' => [1 => 'rot'], ...]
- * Leere Profilfelder lassen ihre Zeile weg (fill_template). Name, Ansprache und die Zeile zu den Bildern
- * stehen immer da, deshalb hat jeder Abschnitt mindestens eine Zeile unter seinem Titel.
+ * Leere Profilfelder lassen ihre Zeile weg (fill_template). Name, Ansprache und die Bild-Regel (mit oder ohne
+ * Markenfarben) stehen immer da, deshalb hat jeder Abschnitt mindestens eine Zeile unter seinem Titel.
  */
 function build_ki_briefing(array $values): string
 {
@@ -48,5 +48,7 @@ function build_ki_briefing(array $values): string
         // Schalter: '' = Zeile behalten, null = Zeile weglassen
         'OHNE_MUNDART'      => $mundart ? null : '',
         'MIT_MUNDART'       => $mundart ? '' : null,
+        'MIT_FARBEN'        => empty($values['farbe']) ? null : '',
+        'OHNE_FARBEN'       => empty($values['farbe']) ? '' : null,
     ]);
 }

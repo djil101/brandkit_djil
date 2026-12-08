@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KI-Briefing · brandkit</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header" data-variant="app"></header>
+
+    <!-- KI-Briefing (S08), Gestaltung nach Figma-Frame «S08 KI-Briefing».
+         Der Text kommt fertig von /api/briefing-get.php (aus einer Vorlage, ohne KI).
+         ki-briefing.js zeigt ihn an, füllt die Übersicht rechts und kümmert sich um Kopieren und Herunterladen. -->
+    <main class="container kb-page">
+      <h1>Dein KI-Briefing</h1>
+      <p class="text-muted">
+        Kopiere dieses Briefing zu Beginn eines Chats in ChatGPT, Claude oder Gemini. So kennt die KI deine Marke, bevor sie schreibt.
+      </p>
+
+      <p id="loading" class="text-muted" aria-live="polite">Dein Briefing wird geladen …</p>
+
+      <div id="loadError" class="bc-alert bc-alert-error" role="alert" hidden>
+        <span class="bc-alert-icon" aria-hidden="true">!</span>
+        <div>
+          <p class="bc-alert-title">Dein Briefing konnte nicht geladen werden</p>
+          <p class="bc-alert-text">Lade die Seite neu. Wenn es wieder nicht klappt, versuch es später nochmals.</p>
+        </div>
+      </div>
+
+      <!-- Profil fehlt oder Schnellstart nicht abgeschlossen (409). Titel setzt ki-briefing.js. -->
+      <div id="profilCard" class="card bc-card bc-narrow-sm kb-profil" hidden>
+        <h2 id="profilTitle"></h2>
+        <p class="text-muted">Dein Briefing entsteht aus deinem Markenprofil. Dafür braucht es zuerst die Angaben aus dem Schnellstart.</p>
+        <a href="/onboarding.html" class="btn btn-primary">Zum Schnellstart</a>
+      </div>
+
+      <div id="briefingContent" class="kb-layout" hidden>
+        <!-- ========== Links: Briefing-Text ========== -->
+        <section class="card bc-card" aria-labelledby="briefingTitle">
+          <h2 id="briefingTitle" class="visually-hidden">Briefing-Text</h2>
+          <div id="briefingText" class="bc-prompt"></div>
+          <div class="bc-copy-row">
+            <button type="button" id="copyBtn" class="btn btn-primary">Briefing kopieren</button>
+            <button type="button" id="downloadBtn" class="btn btn-secondary">Als .txt herunterladen</button>
+            <p id="copyStatus" class="bc-copy-status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- ========== Rechts: Anleitung und Übersicht ========== -->
+        <div class="kb-side">
+          <section class="card bc-card" aria-labelledby="stepsTitle">
+            <h2 id="stepsTitle" class="kb-card-title">So gehst du vor</h2>
+            <ol class="kb-steps">
+              <li>Briefing kopieren</li>
+              <li>In dein KI-Tool einfügen</li>
+              <li>Post erstellen lassen</li>
+              <li>Hier im Brand-Check prüfen</li>
+            </ol>
+            <a href="/brand-check.html" class="btn btn-primary kb-full">Zum Brand-Check</a>
+          </section>
+
+          <section class="card bc-card" aria-labelledby="partsTitle">
+            <h2 id="partsTitle" class="kb-card-title">Daraus besteht dein Briefing</h2>
+            <!-- ki-briefing.js füllt Chips und Farbkreise aus dem Profil -->
+            <ul id="partChips" class="ob-chips kb-chips" aria-label="Sprache und Werte"></ul>
+            <ul id="partColors" class="kb-colors" aria-label="Markenfarben" hidden></ul>
+            <p id="partMissing" class="text-muted bc-small" hidden>
+              <span id="partMissingText"></span>
+              <a id="partMissingLink" href="/vertiefung.html">Ergänzen</a>
+            </p>
+            <a href="/onboarding.html" class="bc-link-btn">Profil bearbeiten →</a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/header.js"></script>
+    <script src="/js/ki-briefing.js"></script>
+    <script src="/js/logout.js"></script>
+  </body>
+</html>

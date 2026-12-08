@@ -38,15 +38,16 @@ Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projek
 
 ## Projektstruktur
 
-Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 26. November 2026:
+Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 8. Dezember 2026:
 
 - Seiten im Root (`lang="de-CH"`): `index.html` (S01), `login.html`, `register.html`, `dashboard.html` (S06,
-  früher `protected.html`), `onboarding.html` (S04), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
+  früher `protected.html`), `onboarding.html` (S04), `vertiefung.html` (S05), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
 - `.htaccess` im Root: `Cache-Control: no-cache` für HTML, JS und CSS (nach dem SFTP-Upload keine alten Skripte)
-- `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04 oder Dashboard), `logout.php`,
-  `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05/S07), `brand-check.php`
-- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `onboarding.js`, `brand-check.js`,
-  `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`
+- `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04, S05 oder Dashboard), `logout.php`,
+  `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05), `brand-check.php`
+- `js/`: ein Skript pro Seite (`login.js`, `register.js`, `protected.js`, `onboarding.js`, `vertiefung.js`,
+  `brand-check.js`, `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`,
+  `profil-speichern.js` (Profil laden, automatisch speichern, Onboarding-Schritt abschliessen; für S04 und S05)
 - `css/style.css`: einziges Stylesheet
 - `system/`: per `.htaccess` gesperrt. `config.php` (nicht im Repo, für Claude gesperrt),
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
@@ -93,15 +94,15 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
 |---|---|---|
 | S01 | Landingpage | Gestaltung gemäss Figma «Landingpage V4» |
 | S02 | Registrieren | aus dem Boilerplate |
-| S03 | Login | Nach Login prüfen: Profil vorhanden? Nein → S04, Ja → S06 |
+| S03 | Login | Nach Login je nach `onboarding_status`: kein Profil oder `schnellstart` → S04, `vertiefung` → S05, `abgeschlossen` → S06 |
 | S04 | Onboarding Schnellstart | Pflichtfelder, Logo-Upload optional |
-| S05 | Onboarding Vertiefung | alles freiwillig |
+| S05 | Onboarding Vertiefung | alles freiwillig; Karten «Meine Sprache» und «Mein Look», Buttons «Zurück», «Überspringen», «Profil abschliessen» |
 | S06 | Dashboard | Profilstatus; bei unvollständigem Profil Hinweis «Check wird ungenauer» |
-| S07 | Markenprofil bearbeiten | Abschnitte mit Status vollständig/unvollständig |
+| S07 | Markenprofil bearbeiten | **keine eigene Seite** (Entscheid 8.12.2026): «Markenprofil» führt auf S04 (`onboarding.html`), von dort weiter auf S05 (`vertiefung.html`) |
 | S08 | KI-Briefing | Text aus den Profildaten zusammengesetzt (Vorlage, **keine KI nötig**), Kopieren-Button |
 | S09 | Brand-Check Eingabe | Upload Bild/Karussell, Caption, Plattform Instagram; Fehlerzustand |
 | S10 | Prüfergebnis | Teil A, Teil B, weitere Beobachtungen, verbesserter Prompt; Lade- und Fehlerzustand |
-| S11 | Profilvorschlag | Overlay auf S10, Vorschläge einzeln annehmen oder ablehnen |
+| S11 | Profilvorschlag | **nicht im IM5** (Entscheid 8.12.2026): Prompt v3 liefert keine Profilvorschläge. Ausblick fürs Lehrprojekt |
 
 Flow-Regeln:
 - Onboarding-Abbruch speichert einen Profil-Entwurf. Beim nächsten Login geht es dort weiter.
@@ -109,7 +110,13 @@ Flow-Regeln:
 - Fehlerzustände: Eingabe ungültig (Format, Grösse) → Meldung auf S09; KI nicht erreichbar oder
   ungültige Antwort → Fehlerzustand S10, Eingaben bleiben erhalten.
 - Die KI ändert das Profil nie selbst: Sie schlägt vor, die Person bestätigt.
-- Buttons auf S10: «Post verbessern», «Profil erweitern» (öffnet S11), «Abschliessen».
+- Buttons auf S10: «Post verbessern», «Profil erweitern», «Abschliessen». «Profil erweitern» führt zum
+  Bereich des ersten nicht beurteilbaren Kriteriums (sonst auf `/vertiefung.html`), nicht auf ein Overlay.
+- Links zu fehlenden Angaben (`PROFILE_LINKS` in `js/brand-check.js`), genutzt für den Hinweis
+  «Profil unvollständig» auf S09, «Angabe im Profil ergänzen →» und «Profil erweitern» auf S10:
+  A2 → `/vertiefung.html#satz-duelle`, A3 → `#wortwahl`, A4 → `/onboarding.html#werte`,
+  A5 → `/vertiefung.html#farben`, A6 → `#bildsprache`.
+- Menüpunkt «Markenprofil» (`js/header.js`) führt auf `/onboarding.html`.
 - Mobile ist für S09 und S10 Pflicht, die restlichen Screens sollen mindestens nutzbar sein.
 
 ## Markenprofil (Felder)
@@ -142,7 +149,7 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 | `lieblingswort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
 | `nogo_wort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
 | `farbe` | nein | Liste | Hex, z. B. `#693DD2` | S05 | A5 |
-| `farbe_ausnahme` | nein | Liste | Freitext, z. B. «Themenfarben bei Saisonposts» | S07 | A5 |
+| `farbe_ausnahme` | nein | Liste | Freitext, z. B. «Themenfarben bei Saisonposts» | – (war S07, offen) | A5 |
 | `bildsprache` | nein | Liste | `hell`, `natürlich`, `echte Menschen`, `Detailaufnahmen`, `farbig` | S05 | A6 |
 
 - Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (S04, SVG oder PNG, max. 5 MB).
@@ -246,7 +253,10 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 ## Offene Punkte
 
 - Geprüft am 9.11.2026: `gpt-6.1-terra` lehnt `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`, gesteuert wird nur über `reasoning.effort`.
-- Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen` mitzählen.
+- Reihenfolge (Entscheid 8.12.2026): S05 fertig, als Nächstes S08 KI-Briefing, dann S06 Dashboard.
+- Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen`
+  mitzählen. **Vorerst zurückgestellt** (Entscheid 8.12.2026).
+- `farbe_ausnahme` hat seit dem S07-Entscheid keinen Screen mehr. Entscheiden: auf S05 ergänzen oder weglassen.
 - Vor der Abgabe: `BRAND_CHECK_DEBUG` in `api/brand-check.php` auf `false` setzen und die Testseite
   löschen (`brandcheck-test.html`, `js/brandcheck-test.js`). Ersetzt durch `brand-check.html`.
   Ebenfalls löschen: `system/test_profile.php` (der Brand-Check nutzt nur noch das eigene Profil aus der Datenbank).

@@ -323,6 +323,11 @@ async function loadVertiefung() {
 
     fillForm(profile);
     vertiefungForm.inert = false;
+
+    // Link mit Anker (z. B. /vertiefung.html#farben aus dem Brand-Check): Der Browser ist schon beim
+    // Laden dorthin gesprungen, aber die Duelle oben kamen erst jetzt dazu. Darum nochmals hinspringen.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView();
     // Erst jetzt freigeben: Vorher würde «Profil abschliessen» leere Wortfelder senden
     skipBtn.disabled = false;
     finishBtn.disabled = false;

@@ -11,14 +11,17 @@ require_once '../system/profile.php'; // profile_find()
 
 /**
  * Seite nach dem Login (Flow-Regel S03):
- * kein Profil oder Schnellstart nicht abgeschlossen (Entwurf) → S04, sonst → Dashboard.
- * Im S05-Plan kommt dazu: Status «vertiefung» → S05.
+ * kein Profil oder Schnellstart nicht abgeschlossen (Entwurf) → S04,
+ * Vertiefung angefangen, aber nicht abgeschlossen → S05, sonst → Dashboard.
  */
 function next_page_after_login(PDO $pdo, int $userId): string
 {
     $profile = profile_find($pdo, $userId);
     if ($profile === null || $profile['onboarding_status'] === 'schnellstart') {
         return '/onboarding.html';
+    }
+    if ($profile['onboarding_status'] === 'vertiefung') {
+        return '/vertiefung.html';
     }
     return '/dashboard.html';
 }

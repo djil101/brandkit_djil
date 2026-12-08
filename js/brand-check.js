@@ -295,6 +295,22 @@ const CRITERIA = {
   B3: "Konkret statt behauptet",
   B4: "Glaubwürdigkeit",
 };
+// Wo man die Angabe für ein Kriterium ergänzt, wenn es «nicht beurteilbar» ist.
+// A1 fehlt: dank Ansprache (Pflichtfeld) immer beurteilbar. Teil B kennt kein «nicht beurteilbar».
+const PROFILE_LINKS = {
+  A2: "/vertiefung.html#satz-duelle", // Satz-Duelle und gleich darunter die Tonalität
+  A3: "/vertiefung.html#wortwahl",
+  A4: "/onboarding.html#werte",
+  A5: "/vertiefung.html#farben",
+  A6: "/vertiefung.html#bildsprache",
+};
+
+/** Link zum ersten Kriterium der Liste, das einen Bereich im Profil hat. Sonst die Vertiefung. */
+function profileLinkFor(codes) {
+  const code = codes.find((c) => PROFILE_LINKS[c]);
+  return code ? PROFILE_LINKS[code] : "/vertiefung.html";
+}
+
 const VERDICTS = {
   gruen: "Passt",
   gelb: "Teilweise",
@@ -336,6 +352,10 @@ function renderResult(result) {
   renderHinweise(result.hinweise || []);
   renderBeobachtungen(result.weitere_beobachtungen || []);
   renderPrompt(result.verbesserter_prompt || "");
+
+  // «Profil erweitern»: zum ersten nicht beurteilbaren Kriterium, sonst zur Vertiefung
+  const notAssessable = (result.marke || []).filter((item) => item.urteil === "nicht_beurteilbar").map((item) => item.kriterium);
+  document.getElementById("profilErweiternLink").href = profileLinkFor(notAssessable);
 }
 
 /** «Instagram · Einzelbild» oder «Instagram · Karussell · 3 Bilder». Gezählt werden nur geprüfte Bilder. */
@@ -399,10 +419,11 @@ function renderMarke(marke) {
       li.querySelector(".bc-beleg-text").textContent = beleg;
     }
 
-    // Später mit result.fehlende_profilangaben direkt auf das Feld zeigen
-    // (z. B. /markenprofil.html#bildsprache), sobald die Profilseite Anker hat.
+    // Nicht beurteilbar: Link direkt zum Bereich, in dem die Angabe fehlt
     if (item.urteil === "nicht_beurteilbar") {
-      li.querySelector(".bc-profile-link").hidden = false;
+      const link = li.querySelector(".bc-profile-link");
+      link.href = profileLinkFor([item.kriterium]);
+      link.hidden = false;
     }
     return li;
   });
@@ -520,9 +541,9 @@ function renderProfileHint(criteria) {
     return;
   }
   const names = criteria.map((code) => CRITERIA[code] || code);
-  // Später (S05-Plan): Link direkt zu den fehlenden Angaben
   document.getElementById("profilHinweisText").textContent =
     `Diese Kriterien kann die KI nicht beurteilen, weil Angaben fehlen: ${joinWithUnd(names)}.`;
+  document.getElementById("profilHinweisLink").href = profileLinkFor(criteria);
   hint.hidden = false;
 }
 

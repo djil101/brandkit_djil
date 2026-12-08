@@ -10,7 +10,8 @@ const appNav = `
     <nav class="site-nav" aria-label="Hauptnavigation">
       <ul>
         <li><a href="/dashboard.html">Dashboard</a></li>
-        <li><a href="/markenprofil.html">Markenprofil</a></li>
+        <!-- Keine eigene Profilseite (S07): Bearbeiten auf S04 und S05 -->
+        <li><a href="/onboarding.html">Markenprofil</a></li>
         <li><a href="/ki-briefing.html">KI-Briefing</a></li>
         <li><a href="/brand-check.html">Brand-Check</a></li>
         <li><button type="button" id="logoutBtn" class="btn btn-secondary">Abmelden</button></li>

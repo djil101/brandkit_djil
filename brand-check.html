@@ -47,6 +47,8 @@
             <div>
               <p class="bc-alert-title">Dein Profil ist unvollständig, darum wird der Check ungenauer</p>
               <p id="profilHinweisText" class="bc-alert-text"></p>
+              <!-- href setzt brand-check.js: erster fehlender Bereich auf S04 oder S05 -->
+              <p class="bc-alert-text"><a id="profilHinweisLink" href="/vertiefung.html">Angaben ergänzen</a></p>
             </div>
           </div>
 
@@ -176,8 +178,8 @@
               <h2 id="nextTitle" class="bc-next-title">Wie weiter?</h2>
               <div class="bc-actions">
                 <button type="button" id="improveBtn" class="btn btn-primary">Post verbessern</button>
-                <!-- vorerst Link aufs Profil, das Overlay S11 folgt später -->
-                <a href="/markenprofil.html" class="btn btn-secondary">Profil erweitern</a>
+                <!-- Kein Overlay S11 im IM5: Link zum ersten nicht beurteilbaren Bereich (href setzt brand-check.js) -->
+                <a id="profilErweiternLink" href="/vertiefung.html" class="btn btn-secondary">Profil erweitern</a>
                 <a href="/dashboard.html" class="bc-link-btn">Abschliessen</a>
               </div>
               <p id="improveStatus" class="bc-copy-status" aria-live="polite"></p>
@@ -232,7 +234,7 @@
             <summary>Beleg anzeigen</summary>
             <p class="bc-beleg-text"></p>
           </details>
-          <a class="bc-profile-link" href="/markenprofil.html" hidden>Angabe im Profil ergänzen →</a>
+          <a class="bc-profile-link" href="/vertiefung.html" hidden>Angabe im Profil ergänzen →</a>
         </div>
       </li>
     </template>

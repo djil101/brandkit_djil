@@ -1469,6 +1469,72 @@ select:focus {
   margin-top: var(--space-2);
 }
 
+/* Markenfarben: Chip mit weissem Hintergrund (statt lila wie bei den Werten), damit die Farbe selbst wirkt */
+.ob-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 4px 4px 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+/* Grauer Rand, damit auch Weiss oder sehr helle Farben sichtbar sind */
+.ob-color-dot {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.ob-color-code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Das «×» steht hier auf Weiss, nicht auf Lila wie bei den Werten */
+.ob-color-chip .ob-value-remove {
+  color: var(--color-text-muted);
+}
+
+.ob-color-chip .ob-value-remove:hover {
+  background: var(--color-surface-tint);
+  color: var(--color-text);
+}
+
+/* Zeile «Farbe hinzufügen»: Farbwähler, Hex-Feld, Hinzufügen, Abbrechen */
+.ob-color-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 12px;
+  margin-top: 12px;
+}
+
+.ob-color-input input[type="color"] {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.ob-color-input input[type="text"] {
+  width: 120px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.ob-color-input input[aria-invalid="true"] {
+  border-color: var(--color-bad-text);
+}
+
 @media (max-width: 600px) {
   .ob-duel-options {
     grid-template-columns: minmax(0, 1fr);

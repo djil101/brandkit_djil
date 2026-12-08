@@ -152,12 +152,54 @@
             </details>
           </section>
 
-          <!-- Karte «Mein Look» folgt in Schritt 4 -->
+          <!-- ========== Karte «Mein Look» ========== -->
+          <section class="card bc-card ob-form" aria-labelledby="lookTitle">
+            <h2 id="lookTitle" class="ob-card-title">Mein Look</h2>
+
+            <!-- Markenfarben: bis 10 Chips mit Farbkreis und Hex-Code. «+ Farbe hinzufügen» öffnet
+                 Farbwähler und Hex-Feld. vertiefung.js baut die Chips aus der Liste «farben». -->
+            <fieldset id="farben" class="ob-fieldset" aria-describedby="farbeHint">
+              <legend>Markenfarben</legend>
+              <p id="farbeHint" class="text-muted bc-small ob-hint">Gib den Hex-Code ein oder wähle die Farbe aus. Bis zu 10 Farben.</p>
+              <div class="ob-chips">
+                <ul id="farbeList" class="ob-chips ob-value-list" aria-label="Deine Markenfarben"></ul>
+                <button type="button" id="addFarbeBtn" class="ob-chip-add">+ Farbe hinzufügen</button>
+              </div>
+              <div id="farbeInputWrap" class="ob-color-input" hidden>
+                <label for="farbePicker" class="visually-hidden">Farbe auswählen</label>
+                <input type="color" id="farbePicker" value="#693DD2" />
+                <label for="farbeHex" class="visually-hidden">Hex-Code</label>
+                <input type="text" id="farbeHex" maxlength="7" placeholder="#693DD2" autocomplete="off" spellcheck="false" />
+                <button type="button" id="farbeAddConfirm" class="btn btn-secondary">Hinzufügen</button>
+                <button type="button" id="farbeAddCancel" class="bc-link-btn">Abbrechen</button>
+              </div>
+            </fieldset>
+
+            <!-- Werte wie in PROFILE_FIELDS (system/profile_fields.php), dort bei Änderungen nachführen -->
+            <fieldset id="bildsprache" class="ob-fieldset">
+              <legend>Bildsprache</legend>
+              <p class="text-muted bc-small ob-hint">Wie sehen deine Bilder aus? Mehrere Antworten möglich.</p>
+              <div class="ob-chips">
+                <label class="ob-choice"><input type="checkbox" name="bildsprache" value="hell" class="visually-hidden" /><span>hell</span></label>
+                <label class="ob-choice"><input type="checkbox" name="bildsprache" value="natürlich" class="visually-hidden" /><span>natürlich</span></label>
+                <label class="ob-choice"><input type="checkbox" name="bildsprache" value="echte Menschen" class="visually-hidden" /><span>echte Menschen</span></label>
+                <label class="ob-choice"><input type="checkbox" name="bildsprache" value="Detailaufnahmen" class="visually-hidden" /><span>Detailaufnahmen</span></label>
+                <label class="ob-choice"><input type="checkbox" name="bildsprache" value="farbig" class="visually-hidden" /><span>farbig</span></label>
+              </div>
+            </fieldset>
+          </section>
         </form>
 
-        <!-- Buttons «Zurück», «Überspringen», «Profil abschliessen» folgen in Schritt 4 -->
+        <!-- «Zurück» → S04 (Status bleibt). «Überspringen» und «Profil abschliessen» setzen beide den
+             Status auf «abgeschlossen» und führen zum Dashboard (gespeichert ist schon alles automatisch). -->
         <div class="bc-actions bc-actions-split">
-          <p id="saveStatus" class="bc-copy-status" aria-live="polite"></p>
+          <a href="/onboarding.html" class="bc-link-btn">← Zurück</a>
+          <div class="ob-actions-right">
+            <p id="saveStatus" class="bc-copy-status" aria-live="polite"></p>
+            <!-- disabled, bis das Profil geladen ist (die Buttons stehen ausserhalb des inert-Formulars) -->
+            <button type="button" id="skipBtn" class="btn btn-secondary" disabled>Überspringen</button>
+            <button type="button" id="finishBtn" class="btn btn-primary" disabled>Profil abschliessen</button>
+          </div>
         </div>
       </div>
     </main>
@@ -177,6 +219,15 @@
           <span class="ob-duel-text"></span>
         </span>
       </label>
+    </template>
+
+    <!-- Eine Markenfarbe: Farbkreis, Hex-Code, «×» zum Entfernen -->
+    <template id="tplFarbe">
+      <li class="ob-color-chip">
+        <span class="ob-color-dot" aria-hidden="true"></span>
+        <span class="ob-color-code"></span>
+        <button type="button" class="ob-value-remove"><span aria-hidden="true">×</span></button>
+      </li>
     </template>
 
     <script src="/js/auth.js"></script>

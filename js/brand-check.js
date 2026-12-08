@@ -18,9 +18,17 @@ const states = {
   fehler: document.getElementById("stateFehler"),
 };
 
-/** Zeigt genau einen der vier Blöcke an und setzt den Fokus auf dessen Titel. */
+// Erstes Anzeigen beim Laden der Seite (checkProfile)? Dann keinen Fokus setzen: Der Browser beginnt
+// ohnehin oben, und ein Fokus ohne Zutun der Person zeigte einen Rahmen um den Titel.
+let firstState = true;
+
+/** Zeigt genau einen der vier Blöcke an. Bei einem Wechsel kommt der Fokus auf dessen Titel. */
 function showState(name) {
   for (const key in states) states[key].hidden = key !== name;
+  if (firstState) {
+    firstState = false;
+    return;
+  }
   window.scrollTo(0, 0);
   // h1 hat tabindex="-1": Tastatur und Screenreader landen so oben im neuen Zustand
   states[name].querySelector("h1").focus();

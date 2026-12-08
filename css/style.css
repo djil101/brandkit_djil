@@ -101,6 +101,13 @@ main.container {
   outline-offset: 2px;
 }
 
+/* Überschriften mit tabindex="-1" bekommen den Fokus nur per JavaScript (z. B. nach einem Zustandswechsel
+   im Brand-Check), damit Screenreader dort weiterlesen. Man kann sie nicht anklicken oder antabben,
+   deshalb ohne Rahmen. Buttons, Links und Felder behalten ihren Fokusrahmen. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* ---------- Kopfzeile ---------- */
 .site-header {
   background: var(--color-surface);

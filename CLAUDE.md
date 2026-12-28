@@ -29,25 +29,29 @@ Schlussabgabe 8. Januar 2027: öffentliches GitHub-Repo, funktionierendes Projek
   muss ich selbst hochladen. Weise mich nach Änderungen darauf hin, welche Dateien betroffen sind.
 - KI-API für den Brand-Check: **OpenAI Responses API**, Modell `gpt-6.1-terra` (multimodal, Bild und Text).
   Antwort per `json_schema` (`strict`) erzwungen, `store: false`. Gesteuert über einen **niedrigen
-  Reasoning-Effort** statt «tiefer Temperatur»: Die neuen Modelle steuert man laut Docs über
-  `reasoning.effort`, ob sie `temperature` noch akzeptieren, ist nicht dokumentiert (beim ersten
-  API-Test prüfen). Modell, Effort und Temperatur stehen als Konstanten an einer Stelle, nicht im Code
+  Reasoning-Effort** statt «tiefer Temperatur»: Geprüft am 9.11.2026, `gpt-6.1-terra` lehnt
+  `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`. Modell, Effort und Temperatur stehen als Konstanten an einer Stelle, nicht im Code
   verteilt, damit der Stabilitätstest Terra und Luna (`gpt-6-luna`) mit denselben Posts vergleichen kann.
   Den API-Aufruf in einer eigenen PHP-Funktion kapseln, damit der Anbieter austauschbar bleibt.
   Der API-Key steht als `$openaiApiKey` in `system/config.php`.
 
 ## Projektstruktur
 
-Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 8. Dezember 2026:
+Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 28. Dezember 2026:
 
 - Seiten im Root (`lang="de-CH"`): `index.html` (S01), `login.html`, `register.html`, `dashboard.html` (S06,
-  früher `protected.html`), `onboarding.html` (S04), `vertiefung.html` (S05), `ki-briefing.html` (S08), `brand-check.html` (S09/S10), `brandcheck-test.html` (Testseite)
-- `.htaccess` im Root: `Cache-Control: no-cache` für HTML, JS und CSS (nach dem SFTP-Upload keine alten Skripte)
+  früher `protected.html`), `onboarding.html` (S04), `vertiefung.html` (S05), `ki-briefing.html` (S08), `brand-check.html` (S09/S10).
+  Alle Seiten binden `/favicon.svg` ein (lila Quadrat mit weissem «b»), `index.html` hat zusätzlich eine meta description.
+- `.htaccess` im Root: `Cache-Control: no-cache` für HTML, JS und CSS (nach dem SFTP-Upload keine alten Skripte),
+  sperrt den Download von `.user.ini`
+- `.user.ini` im Root: PHP-Fehler nie im Browser anzeigen, nur ins Fehlerlog (`display_errors = Off`,
+  `log_errors = On`). Gilt für alle Unterordner, auf Hostpoint am 28.12.2026 geprüft.
+- `docs/`: `prozessdoku.md`, `design/` (Designvorlagen S09/S10 als PNG), `tests/` (Testprotokolle)
 - `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04, S05 oder Dashboard), `logout.php`,
   `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05), `briefing-get.php` (S08),
   `brand-check.php`
 - `js/`: ein Skript pro Seite (`login.js`, `register.js`, `dashboard.js`, `onboarding.js`, `vertiefung.js`,
-  `ki-briefing.js`, `brand-check.js`, `brandcheck-test.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`,
+  `ki-briefing.js`, `brand-check.js`) plus `auth.js`, `header.js`, `logout.js`, `bild-verkleinern.js`,
   `profil-speichern.js` (Profil laden, automatisch speichern, Onboarding-Schritt abschliessen; für S04 und S05),
   `profil-links.js` (Kriterium → Name und Anker der fehlenden Profilangabe; für S06, S08, S09/S10)
 - `css/style.css`: einziges Stylesheet
@@ -55,7 +59,7 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 8. Dezember 2026:
   `config.example.php` (Vorlage ohne echte Werte), `db.sql` (Tabellendefinitionen),
   `profile_fields.php` (Konstante `PROFILE_FIELDS`: erlaubte `field_key`-Werte und ihre Regeln),
   `profile.php` (Profil lesen, prüfen, speichern: Listen pro Feld löschen und neu einfügen in einer Transaktion),
-  `test_profile.php` (Testprofil «Studio Morgenlicht», wird nicht mehr benutzt), `brand_check.php` (Profiltext, Prompt füllen,
+  `brand_check.php` (Profiltext, Prompt füllen,
   Antwort prüfen und vervollständigen), `ki_briefing.php` (KI-Briefing aus der Vorlage), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
   `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`, `ki_briefing_v1.txt`)
 
@@ -71,7 +75,6 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
   leitet bei 401 auf `/login.html` um und liefert sonst `user_id` und `email`.
 - Pfade im Frontend sind absolut ab Root (`/api/...`), die Website läuft im Root der Subdomain.
 - Jede neue oder geänderte Tabelle auch in `system/db.sql` nachführen.
-- Bekannte Unstimmigkeit: `api/protected.php` antwortet bei 401 mit `error` statt `status`/`message`.
 
 ## Sicherheit und Datenschutz (nicht verhandelbar)
 
@@ -83,6 +86,9 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
   Ausgaben mit `htmlspecialchars` escapen.
 - Geschützte API-Endpunkte prüfen immer zuerst die Session.
 - API-Key nur serverseitig in PHP verwenden, nie ins JavaScript oder in eine Antwort an den Browser.
+- Technische Fehlergründe (`$e->getMessage()`, PHP-Warnungen) nur ins Fehlerlog (`error_log`), nie an den
+  Browser. Die Anzeige regelt `.user.ini` an einer Stelle. Auch der DB-Fehler in `config.php` antwortet nur
+  mit `status`/`message` (siehe `config.example.php`). Ausnahme: `BRAND_CHECK_DEBUG = true` (nur für Tests).
 - **Bilder aus dem Brand-Check werden nicht dauerhaft gespeichert.** Nur für den API-Aufruf
   verarbeiten und danach löschen.
 - **Keine Brand-Check-Historie** im IM5: Dauerhaft gespeichert wird nur das Markenprofil
@@ -97,7 +103,7 @@ Konventionen aus dem Boilerplate, bitte beibehalten:
 | S01 | Landingpage | Gestaltung gemäss Figma «Landingpage V4» (Hero, «Kennst du das?», «So funktioniert’s», «Ein Blick ins Tool» mit den echten `bc-row`-Klassen, «Für wen», Abschluss-Aufruf, Footer ohne Impressum-Links). Alle Buttons zum Registrieren heissen «Marke erfassen» (Hero, Abschluss, öffentliches Menü in `header.js`) |
 | S02 | Registrieren | aus dem Boilerplate |
 | S03 | Login | Nach Login je nach `onboarding_status`: kein Profil oder `schnellstart` → S04, `vertiefung` → S05, `abgeschlossen` → S06 |
-| S04 | Onboarding Schnellstart | Pflichtfelder, Logo-Upload optional |
+| S04 | Onboarding Schnellstart | Pflichtfelder; Logo nur als Platzhalter «Logo-Upload folgt später» (Upload nicht im IM5) |
 | S05 | Onboarding Vertiefung | alles freiwillig; Karten «Meine Sprache» und «Mein Look», Buttons «Zurück», «Überspringen», «Profil abschliessen» |
 | S06 | Dashboard | Begrüssung mit Markenname; bei nicht beurteilbaren Kriterien Hinweis mit den konkreten fehlenden Angaben (keine Prozentanzeige) und Link zum ersten Anker; Karten Markenprofil, KI-Briefing, Brand-Check (Hauptaktion); kein «Tipp der Woche» |
 | S07 | Markenprofil bearbeiten | **keine eigene Seite** (Entscheid 8.12.2026): «Markenprofil» führt auf S04 (`onboarding.html`), von dort weiter auf S05 (`vertiefung.html`) |
@@ -152,10 +158,11 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 | `lieblingswort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
 | `nogo_wort` | nein | Liste | einzelne Wörter (Eingabe am Komma getrennt) | S05 | A3 |
 | `farbe` | nein | Liste | Hex, z. B. `#693DD2` | S05 | A5 |
-| `farbe_ausnahme` | nein | Liste | Freitext, z. B. «Themenfarben bei Saisonposts» | – (war S07, offen) | A5 |
+| `farbe_ausnahme` | nein | Liste | Freitext, z. B. «Themenfarben bei Saisonposts» | – (nicht im IM5, ohne Screen; Code bleibt) | A5 |
 | `bildsprache` | nein | Liste | `hell`, `natürlich`, `echte Menschen`, `Detailaufnahmen`, `farbig` | S05 | A6 |
 
-- Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (S04, SVG oder PNG, max. 5 MB).
+- Logo ist kein `field_key`, sondern `brand_profiles.logo_path` (geplant: S04, SVG oder PNG, max. 5 MB).
+  Spalte vorbereitet, Upload nicht im IM5.
 - Beispielbilder (Wireframe S05) werden im IM5 **nicht** umgesetzt.
 - Satz-Duelle nach den Sprachfarben von Hans-Peter Förster (Verhaltensstil: Rot emotional, Blau rational,
   Grün konservativ, Gelb intuitiv): 6 Duelle, jede Farbe einmal gegen jede andere, beide Sätze sagen
@@ -201,7 +208,8 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
   Struktur einmal neu versuchen, danach Fehlerzustand. Artefakte wie «[cite: 1]» aus Texten entfernen.
 - Einzelne ungültige Hinweise lösen keinen neuen Versuch aus: Hinweise zu einem unbekannten Kriterium,
   zu einem Kriterium, das nicht gelb oder rot ist, mit leerem Text oder über 3 Stück werden verworfen,
-  geloggt und im `debug`-Block als `hinweise_verworfen` gezählt (Messgrösse für den Stabilitätstest).
+  geloggt und als `hinweise_verworfen` gezählt (Messgrösse für den Stabilitätstest). Die Zahl steht nur
+  mit `BRAND_CHECK_DEBUG = true` im `debug`-Block der Antwort, im Betrieb steht der Schalter auf `false`.
 - PHP ergänzt danach zwei Felder, die Antwort an den Browser hat damit dieselben sechs Felder wie bei v2
   (`marke`, `qualitaet`, `hinweise`, `verbesserter_prompt`, `weitere_beobachtungen`, `fehlende_profilangaben`):
   - `fehlende_profilangaben`: Liste von `field_key`-Werten, nur die Felder, die ein «nicht beurteilbar»
@@ -258,14 +266,13 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 
 ## Offene Punkte
 
-- Geprüft am 9.11.2026: `gpt-6.1-terra` lehnt `temperature` ab (HTTP 400). `OPENAI_TEMPERATURE` bleibt `null`, gesteuert wird nur über `reasoning.effort`.
-- Reihenfolge (Entscheid 8.12.2026): S05 fertig, als Nächstes S08 KI-Briefing, dann S06 Dashboard.
 - Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen`
-  mitzählen. **Vorerst zurückgestellt** (Entscheid 8.12.2026).
-- `farbe_ausnahme` hat seit dem S07-Entscheid keinen Screen mehr. Entscheiden: auf S05 ergänzen oder weglassen.
-- Vor der Abgabe: `BRAND_CHECK_DEBUG` in `api/brand-check.php` auf `false` setzen und die Testseite
-  löschen (`brandcheck-test.html`, `js/brandcheck-test.js`). Ersetzt durch `brand-check.html`.
-  Ebenfalls löschen: `system/test_profile.php` (der Brand-Check nutzt nur noch das eigene Profil aus der Datenbank).
+  mitzählen (dafür `BRAND_CHECK_DEBUG` vorübergehend auf `true`). **Vorerst zurückgestellt** (Entscheid 8.12.2026).
+- Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).
 - Auf dem Server prüfen, dass die alte `protected.html` und `js/protected.js` gelöscht sind (ersetzt durch
   `dashboard.html` und `js/dashboard.js`).
-- Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).
+- `system/config.php` auf dem Server: `catch`-Block für den DB-Fehler wie in `config.example.php`
+  (nur ins Log, JSON an den Browser). Damiana passt die Datei selbst an.
+
+Bewusst nicht im IM5 (Ausblick Lehrprojekt): S07 als eigene Seite, S11 Profilvorschläge
+(`profile_suggestions` vorbereitet), Logo-Upload (`logo_path` vorbereitet), Screen für `farbe_ausnahme`.

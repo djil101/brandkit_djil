@@ -97,6 +97,14 @@ Entscheide:
 
 Am 9. November habe ich User Flow und Wireframes dem Korreferenten gezeigt. Er hat grünes Licht gegeben.
 
+### Designvorlagen
+
+Die Vorlagen für den Brand-Check (S09 und S10) liegen als Bilder im Ordner `docs/design/`:
+
+- S09 Eingabe: [Desktop](design/S09_eingabe.png), [Fehlerzustand](design/S09_fehler.png), [Mobile](design/S09_mobile.png)
+- S10 Prüfergebnis: [Ergebnis](design/S10_ergebnis.png), [Laden](design/S10_laedt.png),
+  [KI nicht erreichbar](design/S10_ki_fehler.png), [Mobile](design/S10_mobile.png)
+
 ## 6. Umsetzung
 
 ### Arbeitsweise

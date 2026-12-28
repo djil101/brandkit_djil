@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Favicon brandkit: lila Quadrat mit runden Ecken, weisses «b» aus Linien (keine Schrift nötig) -->
+  <rect width="32" height="32" rx="7" fill="#693DD2"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+    <line x1="10.5" y1="7" x2="10.5" y2="19.5"/>
+    <circle cx="16" cy="19.5" r="5.5"/>
+  </g>
+</svg>

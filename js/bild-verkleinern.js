@@ -1,6 +1,6 @@
 // bild-verkleinern.js: verkleinert Bilder im Browser vor dem Upload zum Brand-Check.
-// Wird von brand-check.js und brandcheck-test.js gebraucht, deshalb eine eigene Datei.
-// Muss vor diesen Skripten geladen werden.
+// Gebraucht von brand-check.js. Eigene Datei, weil die Aufgabe für sich steht (Canvas, JPEG).
+// Muss vor brand-check.js geladen werden.
 
 const MAX_SIDE = 1500; // längste Seite nach dem Verkleinern, in Pixeln
 const JPEG_QUALITY = 0.85;

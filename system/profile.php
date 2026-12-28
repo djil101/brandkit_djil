@@ -43,7 +43,7 @@ function profile_set_status(PDO $pdo, int $profileId, string $status): void
 
 // ---------- Lesen ----------
 
-/** Alle Zeilen des Profils, gleiche Form wie test_profile_entries() (field_key, value, position, source). */
+/** Alle Zeilen des Profils, je mit field_key, value, position und source. */
 function profile_entries(PDO $pdo, int $profileId): array
 {
     $stmt = $pdo->prepare(

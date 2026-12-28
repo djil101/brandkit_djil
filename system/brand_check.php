@@ -6,16 +6,15 @@
 //   - brand_check_json_schema():      erwartete Struktur der KI-Antwort (JSON Schema)
 //   - validate_brand_check_result():  KI-Antwort auf ihre Struktur prüfen und bereinigen
 //   - finalize_brand_check_result():  Hinweise filtern, fehlende Profilangaben und
-//                                     verbesserten Prompt in PHP ergänzen (ab v3)
+//                                     verbesserten Prompt in PHP ergänzen
 
 require_once __DIR__ . '/profile_fields.php';
 
-// Prompt-Version: 'v3' (aktuell) oder 'v2' (Stand Proof of Concept, nur für den Vorher-nachher-Vergleich).
-// Neue Version = neue Datei in prompts/, bestehende Vorlagen nicht inhaltlich ändern.
-const BRAND_CHECK_PROMPT_VERSION = 'v3';
-const BRAND_CHECK_PROMPT_FILE    = __DIR__ . '/prompts/brand_check_' . BRAND_CHECK_PROMPT_VERSION . '.txt';
+// Prompt-Vorlage für den Brand-Check. Neue Version = neue Datei in prompts/,
+// bestehende Vorlagen nicht inhaltlich ändern. v2 (Proof of Concept) liegt in docs/prompts/.
+const BRAND_CHECK_PROMPT_FILE = __DIR__ . '/prompts/brand_check_v3.txt';
 
-// Vorlagen für den verbesserten Prompt (ab v3 in PHP zusammengesetzt statt von der KI geschrieben)
+// Vorlagen für den verbesserten Prompt (in PHP zusammengesetzt statt von der KI geschrieben)
 const IMPROVE_CAPTION_FILE = __DIR__ . '/prompts/verbesserung_caption_v1.txt';
 const IMPROVE_IMAGE_FILE   = __DIR__ . '/prompts/verbesserung_bild_v1.txt';
 
@@ -209,31 +208,18 @@ function brand_check_json_schema(): array
     $properties = [
         'marke'     => ['type' => 'array', 'items' => $verdictItem(CRITERIA_MARKE, VERDICTS_MARKE)],
         'qualitaet' => ['type' => 'array', 'items' => $verdictItem(CRITERIA_QUALITAET, VERDICTS_QUALITAET)],
+        // Jeder Hinweis gehört zu einem Kriterium
+        'hinweise'  => ['type' => 'array', 'items' => [
+            'type' => 'object',
+            'additionalProperties' => false,
+            'required' => ['kriterium', 'text'],
+            'properties' => [
+                'kriterium' => ['type' => 'string', 'enum' => array_merge(CRITERIA_MARKE, CRITERIA_QUALITAET)],
+                'text'      => ['type' => 'string'],
+            ],
+        ]],
+        'weitere_beobachtungen' => $stringList,
     ];
-
-    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
-        // v2: Hinweise als Texte, verbesserter Prompt und fehlende Angaben kommen von der KI
-        $properties += [
-            'hinweise'               => $stringList,
-            'verbesserter_prompt'    => ['type' => 'string'],
-            'weitere_beobachtungen'  => $stringList,
-            'fehlende_profilangaben' => $stringList,
-        ];
-    } else {
-        // v3: jeder Hinweis gehört zu einem Kriterium
-        $properties += [
-            'hinweise' => ['type' => 'array', 'items' => [
-                'type' => 'object',
-                'additionalProperties' => false,
-                'required' => ['kriterium', 'text'],
-                'properties' => [
-                    'kriterium' => ['type' => 'string', 'enum' => array_merge(CRITERIA_MARKE, CRITERIA_QUALITAET)],
-                    'text'      => ['type' => 'string'],
-                ],
-            ]],
-            'weitere_beobachtungen' => $stringList,
-        ];
-    }
 
     return [
         'type' => 'object',
@@ -256,21 +242,9 @@ function validate_brand_check_result(mixed $data): array
         throw new UnexpectedValueException('Antwort ist kein JSON-Objekt');
     }
 
-    $result = [
-        'marke'     => validate_verdicts($data['marke'] ?? null, 'marke', CRITERIA_MARKE, VERDICTS_MARKE),
-        'qualitaet' => validate_verdicts($data['qualitaet'] ?? null, 'qualitaet', CRITERIA_QUALITAET, VERDICTS_QUALITAET),
-    ];
-
-    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
-        return $result + [
-            'hinweise'               => validate_string_list($data['hinweise'] ?? null, 'hinweise'),
-            'verbesserter_prompt'    => validate_string($data['verbesserter_prompt'] ?? null, 'verbesserter_prompt'),
-            'weitere_beobachtungen'  => validate_string_list($data['weitere_beobachtungen'] ?? null, 'weitere_beobachtungen'),
-            'fehlende_profilangaben' => validate_string_list($data['fehlende_profilangaben'] ?? null, 'fehlende_profilangaben'),
-        ];
-    }
-
-    return $result + [
+    return [
+        'marke'                 => validate_verdicts($data['marke'] ?? null, 'marke', CRITERIA_MARKE, VERDICTS_MARKE),
+        'qualitaet'             => validate_verdicts($data['qualitaet'] ?? null, 'qualitaet', CRITERIA_QUALITAET, VERDICTS_QUALITAET),
         'hinweise'              => validate_hint_list($data['hinweise'] ?? null),
         'weitere_beobachtungen' => validate_string_list($data['weitere_beobachtungen'] ?? null, 'weitere_beobachtungen'),
     ];
@@ -314,7 +288,7 @@ function validate_verdicts(mixed $list, string $name, array $criteria, array $ve
     return $sorted;
 }
 
-/** v3: Liste von {kriterium, text}. Nur die Struktur wird geprüft, der Inhalt später. */
+/** Liste von {kriterium, text}. Nur die Struktur wird geprüft, der Inhalt später. */
 function validate_hint_list(mixed $list): array
 {
     if (!is_array($list) || !array_is_list($list)) {
@@ -350,24 +324,19 @@ function validate_string(mixed $text, string $name): string
     return trim($text);
 }
 
-// ---------- Ergebnis vervollständigen (ab v3) ----------
+// ---------- Ergebnis vervollständigen ----------
 
 /**
- * Macht aus der geprüften KI-Antwort das Ergebnis für den Browser. Ab v3:
+ * Macht aus der geprüften KI-Antwort das Ergebnis für den Browser:
  *   1. Hinweise filtern: nur bekannte Kriterien mit gelb oder rot, nicht leer, höchstens 3.
  *      Verworfene Hinweise werden geloggt und gezählt, aber nicht neu angefragt.
  *   2. fehlende_profilangaben aus dem Profil berechnen.
  *   3. verbesserter_prompt aus den Vorlagen zusammensetzen.
- * Das Ergebnis hat bei v2 und v3 dieselben Felder in derselben Reihenfolge.
  *
  * Gibt ['result' => ..., 'hinweise_verworfen' => Anzahl] zurück.
  */
 function finalize_brand_check_result(array $result, array $entries, string $caption): array
 {
-    if (BRAND_CHECK_PROMPT_VERSION === 'v2') {
-        return ['result' => $result, 'hinweise_verworfen' => 0];
-    }
-
     // Urteil pro Kriterium nachschlagen können: ['A1' => 'gruen', ...]
     $verdicts = array_column(array_merge($result['marke'], $result['qualitaet']), 'urteil', 'kriterium');
 

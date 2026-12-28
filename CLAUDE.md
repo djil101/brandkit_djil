@@ -46,7 +46,8 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 28. Dezember 2026:
   sperrt den Download von `.user.ini`
 - `.user.ini` im Root: PHP-Fehler nie im Browser anzeigen, nur ins Fehlerlog (`display_errors = Off`,
   `log_errors = On`). Gilt für alle Unterordner, auf Hostpoint am 28.12.2026 geprüft.
-- `docs/`: `prozessdoku.md`, `design/` (Designvorlagen S09/S10 als PNG), `tests/` (Testprotokolle)
+- `docs/`: `prozessdoku.md`, `design/` (Designvorlagen S09/S10 als PNG), `tests/` (Testprotokolle),
+  `prompts/brand_check_v2.txt` (Prompt v2 aus dem Proof of Concept, nur Dokumentation)
 - `api/`: JSON-Endpunkte `register.php`, `login.php` (liefert `weiter`: S04, S05 oder Dashboard), `logout.php`,
   `protected.php`, `profile-get.php`, `profile-save.php` (alle `field_key`-Werte, auch für S05), `briefing-get.php` (S08),
   `brand-check.php`
@@ -61,7 +62,7 @@ Basis ist das IM4-Boilerplate (Login mit PHP-Sessions). Stand 28. Dezember 2026:
   `profile.php` (Profil lesen, prüfen, speichern: Listen pro Feld löschen und neu einfügen in einer Transaktion),
   `brand_check.php` (Profiltext, Prompt füllen,
   Antwort prüfen und vervollständigen), `ki_briefing.php` (KI-Briefing aus der Vorlage), `ki_openai.php` (API-Aufruf), `prompts/` (Prompt-Vorlagen:
-  `brand_check_v2.txt`, `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`, `ki_briefing_v1.txt`)
+  `brand_check_v3.txt`, `verbesserung_caption_v1.txt`, `verbesserung_bild_v1.txt`, `ki_briefing_v1.txt`)
 
 Konventionen aus dem Boilerplate, bitte beibehalten:
 - Jeder Endpunkt bindet `../system/config.php` ein. Die Datei stellt `$pdo` bereit
@@ -182,9 +183,10 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
 
 ## Brand-Check
 
-- Aktueller Prompt ist **v3**: `system/prompts/brand_check_v3.txt`. Die Konstante
-  `BRAND_CHECK_PROMPT_VERSION` in `system/brand_check.php` schaltet zwischen `v3` und `v2` (Stand PoC,
-  nur noch für den Vorher-nachher-Vergleich; S10 wird nur für v3 gebaut). Platzhalter `{{MARKENPROFIL}}`
+- Der Brand-Check verwendet fest Prompt **v3**: `system/prompts/brand_check_v3.txt` (Konstante
+  `BRAND_CHECK_PROMPT_FILE` in `system/brand_check.php`). Es gibt keinen Schalter auf v2 mehr: Der Prompt v2
+  aus dem PoC liegt nur noch als Dokumentation in `docs/prompts/`, der v2-Code steht in der Git-Historie
+  (letzter Stand: Commit `3749d2d`). Platzhalter `{{MARKENPROFIL}}`
   und `{{CAPTION}}` in PHP ersetzen. Prompts nicht im PHP-Code verstreuen und bestehende Vorlagen nicht
   ohne Rückfrage inhaltlich ändern (Änderungen = neue Version als eigene Datei).
 - Kriterien Teil A (Marke): A1 Ansprache und Hausregeln, A2 Tonalität, A3 Wortwahl, A4 Werte,
@@ -210,7 +212,7 @@ Erlaubte `field_key`-Werte (gelten auch für `profile_suggestions`):
   zu einem Kriterium, das nicht gelb oder rot ist, mit leerem Text oder über 3 Stück werden verworfen,
   geloggt und als `hinweise_verworfen` gezählt (Messgrösse für den Stabilitätstest). Die Zahl steht nur
   mit `BRAND_CHECK_DEBUG = true` im `debug`-Block der Antwort, im Betrieb steht der Schalter auf `false`.
-- PHP ergänzt danach zwei Felder, die Antwort an den Browser hat damit dieselben sechs Felder wie bei v2
+- PHP ergänzt danach zwei Felder, die Antwort an den Browser hat damit sechs Felder
   (`marke`, `qualitaet`, `hinweise`, `verbesserter_prompt`, `weitere_beobachtungen`, `fehlende_profilangaben`):
   - `fehlende_profilangaben`: Liste von `field_key`-Werten, nur die Felder, die ein «nicht beurteilbar»
     verursachen (Regel im Abschnitt «Markenprofil»), aus dem Profil berechnet.
@@ -266,9 +268,9 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 
 ## Offene Punkte
 
-- Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen`
-  mitzählen (dafür `BRAND_CHECK_DEBUG` vorübergehend auf `true`). **Vorerst zurückgestellt** (Entscheid 8.12.2026).
-- Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).
+- Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten, dabei
+  `hinweise_verworfen` mitzählen; dafür `BRAND_CHECK_DEBUG` vorübergehend auf `true`).
 
 Bewusst nicht im IM5 (Ausblick Lehrprojekt): S07 als eigene Seite, S11 Profilvorschläge
-(`profile_suggestions` vorbereitet), Logo-Upload (`logo_path` vorbereitet), Screen für `farbe_ausnahme`.
+(`profile_suggestions` vorbereitet), Logo-Upload (`logo_path` vorbereitet), Screen für `farbe_ausnahme`,
+Vorher-nachher-Vergleich Prompt v2/v3 (v2-Code in der Git-Historie, Commit `3749d2d`).

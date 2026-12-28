@@ -161,7 +161,7 @@ try {
     if (BRAND_CHECK_DEBUG) {
         $data['debug'] = [
             'modell'             => OPENAI_MODEL,
-            'prompt_version'     => BRAND_CHECK_PROMPT_VERSION,
+            'prompt'             => basename(BRAND_CHECK_PROMPT_FILE), // z. B. brand_check_v3.txt
             'dauer_s'            => round(microtime(true) - $start, 1),
             'anz_bilder'         => count($images),
             'hinweise_verworfen' => $final['hinweise_verworfen'], // Messgrösse für den Stabilitätstest

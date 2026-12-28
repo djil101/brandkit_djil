@@ -77,6 +77,8 @@ Posts mit einem Prompt in ChatGPT und Gemini prüfen lassen und die Urteile verg
 **Entscheid:** Die Kernidee trägt. Teil B wird im Tool als «zweite Meinung» dargestellt, nicht als
 gleichwertiges Urteil.
 
+Der Prompt v2 aus dem Proof of Concept ist als [brand_check_v2.txt](prompts/brand_check_v2.txt) dokumentiert.
+
 [DEINE ERGÄNZUNG: Was hat dich am PoC überrascht?]
 
 ## 5. User Flow und Wireframes

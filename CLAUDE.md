@@ -269,10 +269,6 @@ Mindestgrösse für Text 12 px. Kontraste nach WCAG AA prüfen.
 - Prompt v3: 10 Läufe mit `gpt-6.1-terra` zum Vorher-nachher-Vergleich mit v2, dabei `hinweise_verworfen`
   mitzählen (dafür `BRAND_CHECK_DEBUG` vorübergehend auf `true`). **Vorerst zurückgestellt** (Entscheid 8.12.2026).
 - Stabilitätstest über die API (dieselben Posts mehrmals prüfen, Abweichungen festhalten).
-- Auf dem Server prüfen, dass die alte `protected.html` und `js/protected.js` gelöscht sind (ersetzt durch
-  `dashboard.html` und `js/dashboard.js`).
-- `system/config.php` auf dem Server: `catch`-Block für den DB-Fehler wie in `config.example.php`
-  (nur ins Log, JSON an den Browser). Damiana passt die Datei selbst an.
 
 Bewusst nicht im IM5 (Ausblick Lehrprojekt): S07 als eigene Seite, S11 Profilvorschläge
 (`profile_suggestions` vorbereitet), Logo-Upload (`logo_path` vorbereitet), Screen für `farbe_ausnahme`.

@@ -7,3 +7,8 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# PHP-Einstellungen (.user.ini) nicht zum Herunterladen anbieten
+<Files ".user.ini">
+  Require all denied
+</Files>

@@ -14,6 +14,13 @@ try {
     // Optional: Set error mode
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (Exception $e) {
-    echo "Database connection error: " . $e->getMessage();
+    // Technischer Grund nur ins Fehlerlog: Die Meldung kann Host und DB-Benutzer enthalten
+    error_log('DB-Verbindung fehlgeschlagen: ' . $e->getMessage());
+    http_response_code(500);
+    header('Content-Type: application/json');
+    echo json_encode([
+        'status'  => 'error',
+        'message' => 'Der Server ist gerade nicht erreichbar. Bitte versuch es später nochmals.',
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }

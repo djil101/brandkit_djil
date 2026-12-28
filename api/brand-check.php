@@ -10,9 +10,10 @@ ini_set('session.cookie_samesite', 'Lax'); // Cookie nicht bei Anfragen von frem
 session_start();
 header('Content-Type: application/json');
 
-// Während der Tests true: Fehlerantworten enthalten dann den technischen Grund (z. B. von OpenAI).
-// Vor der Abgabe auf false setzen.
-const BRAND_CHECK_DEBUG = true;
+// Nur für Tests auf true setzen (z. B. Stabilitätstest): Fehlerantworten enthalten dann den
+// technischen Grund («detail»), Erfolgsantworten den Block «debug». Im Betrieb false.
+// Der technische Grund steht unabhängig davon immer im Fehlerlog (error_log).
+const BRAND_CHECK_DEBUG = false;
 
 const MAX_IMAGES      = 10;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB

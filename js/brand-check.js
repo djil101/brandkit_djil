@@ -256,7 +256,7 @@ async function runCheck() {
     const data = await response.json().catch(() => null);
 
     if (data && data.status === "success") {
-      // Nur auf der Testversion vorhanden (BRAND_CHECK_DEBUG), hilft beim Stabilitätstest
+      // Nur vorhanden, wenn BRAND_CHECK_DEBUG in api/brand-check.php true ist (Stabilitätstest)
       if (data.debug) console.log("Brand-Check debug:", data.debug);
       renderResult(data.result);
       showState("ergebnis");
@@ -269,6 +269,7 @@ async function runCheck() {
       showInputError("Bitte prüfe deine Eingaben", [(data && data.message) || FALLBACK_ERROR]);
     } else {
       // KI nicht erreichbar, ungültige Antwort oder Serverfehler (500, 502, 503)
+      // detail: technischer Grund, nur mit BRAND_CHECK_DEBUG = true
       if (data && data.detail) console.error("Brand-Check detail:", data.detail);
       showCheckError(data && data.message);
     }
